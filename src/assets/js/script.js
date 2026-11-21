@@ -1,69 +1,38 @@
 // Global JavaScript moved from Main.vue
-import { ref, watch } from 'vue'
-import { computePosition, offset, flip, shift } from '@floating-ui/dom'
+import { ref } from 'vue'
 import emailjs from '@emailjs/browser'
-import imageBffhai from '@/assets/images/image1.png'
-import imageZN from '@/assets/images/image2.png'
 import imagePR from '@/assets/images/image3.png'
-import imageOM from '@/assets/images/image4.png'
 import imageNote from '@/assets/images/image5.png'
-import imageCRM from '@/assets/images/image6.jpg'
+import imageGather from '@/assets/images/image7.png'
 
 
 export const projects = [
   {
-    title: 'BFFHAI Sticker New & Renewal System',
-    description: 'This is a full stack web application for managing sticker renewals and new applications for BFFHAI.',
-    link: 'https://bffhai.znergee.com/',
-    image:  imageBffhai,
-    role: 'Full Stack Developer, System Administrator',
-    tools: ['Laravel', 'Blade', 'Bootstrap', 'JQuery', 'JavaScript', 'CSS'],
-    subtitle: 'Currently in Development',
-  },
-  {
-    title: 'Enterprise Znergee Website',
-    description: 'A corporate website, showcasing management employees and solutions.',
-    link: 'https://enterprise.znergee.com/',
-    image: imageZN,
-    role: 'Full Stack Developer',
-    tools: ['Laravel', 'Blade', 'Bootstrap', 'JQuery', 'JavaScript', 'CSS'],
-    subtitle: 'Currently in Development',
+    title: 'GatherVite — Invite & RSVP',
+    description: 'An event invitation tool built around a single question. You create an event, share one link, and guests answer whether they are available — replies land on a live dashboard with a breakdown of who is coming.',
+    link: 'https://gather-invite.netlify.app/',
+    image: imageGather,
+    role: 'Software Engineer',
+    tools: ['Vue', 'Vite', 'Vue Router', 'CSS', 'Netlify'],
+    subtitle: 'Personal Project',
   },
   {
     title: 'Product Listing and Management System',
-    description: 'A mini e-commerce platform for managing product listings and inventory.',
+    description: 'A mini e-commerce platform for managing product listings and inventory, built with a typed Vue stack against a live product API.',
     link: 'https://products-listing-using-vuetify-and.vercel.app/',
     image: imagePR,
-    role: 'Full Stack Developer',
+    role: 'Software Engineer',
     tools: ['Vuetify', 'TypeScript', 'FakeStore API', 'CSS', 'Vercel'],
     subtitle: 'Personal Project',
   },
   {
-    title: 'Ordering Management System',
-    description: 'A modern ordering management system with user authentication and real-time updates.',
-    link: 'https://om.metaverzze.com/',
-    image: imageOM,
-    role: 'Full Stack Developer (Focusing on Authentication and Security Permissions)',
-    tools: ['Laravel', 'Livewire', 'Bootstrap', 'JavaScript', 'Tailwind & CSS'],
-    subtitle: 'Currently Down',
-  },
-  {
     title: 'NotePad Demo Design',
-    description: 'A notepad application, designed to showcase a simple and pixelated UI.',
+    description: 'A notepad application designed to showcase a simple, deliberately pixelated UI — an exercise in carrying a visual concept through every interaction.',
     link: 'https://desireeparan.github.io/Notepad_ui/',
     image: imageNote,
     role: 'Frontend Developer',
     tools: ['HTML', 'CSS', 'JQuery'],
     subtitle: 'Personal Mini Project',
-  },
-  {
-    title: 'CRM System',
-    description: 'A customer relationship management system to manage interactions with clients.',
-    link: '#',
-    image: imageCRM,
-    role: 'Full Stack Developer',
-    tools: ['Laravel', 'ADMIN LTE', 'Bootstrap', 'ChartJS', 'JavaScript', 'CSS'],
-    subtitle: 'Personal Mini Project (Work in Progress)',
   },
 ]
 
@@ -89,7 +58,6 @@ export const skillGroups = [
       { name: 'JavaScript', icon: 'mdi-language-javascript', desc: 'Core scripting language for web development.' },
       { name: 'Vue.js', icon: 'mdi-vuejs', desc: 'Progressive JavaScript framework for building UIs.' },
       { name: 'HTML', icon: 'mdi-language-html5', desc: 'Markup language for web pages.' },
-      { name: 'CSS', icon: 'mdi-language-css3', desc: 'Styling language for web pages.' },
       { name: 'Tailwind CSS', icon: 'mdi-tailwind', desc: 'Utility-first CSS framework for rapid UI development.' },
       { name: 'Vuetify', icon: 'mdi-vuetify', desc: 'Material Design component framework for Vue.' },
       { name: 'Bootstrap', icon: 'mdi-bootstrap', desc: 'Popular CSS framework for responsive design.' },
@@ -99,9 +67,9 @@ export const skillGroups = [
     group: 'Backend',
     description: 'Technologies for server-side development and APIs.',
     skills: [
-      { name: 'Node.js', icon: 'mdi-nodejs', desc: 'JavaScript runtime for server-side development.' },
       { name: 'Laravel', icon: 'mdi-laravel', desc: 'PHP framework for web applications.' },
       { name: 'REST APIs', icon: 'mdi-api', desc: 'Architectural style for designing networked applications.' },
+      { name: 'Supabase', icon: 'mdi-database-outline', desc: 'Hosted Postgres with auth, storage and instant APIs.' },
     ]
   },
   {
@@ -113,41 +81,42 @@ export const skillGroups = [
       { name: 'Vercel', icon: 'mdi-cloud-outline', desc: 'Cloud platform for static sites and serverless functions.' },
       { name: 'VS Code', icon: 'mdi-microsoft-visual-studio-code', desc: 'Popular code editor for web and cloud development.' },
       { name: 'Figma', icon: 'mdi-figma', desc: 'Collaborative interface design tool for UI/UX.' },
+      { name: 'Netlify', icon: 'mdi-rocket-launch-outline', desc: 'Hosting and continuous deployment for web apps.' },
+      { name: 'Orca', icon: 'mdi-server-network', desc: 'Remote access tool for connecting to server VMs.' },
+    ]
+  },
+  {
+    group: 'AI & Workflow',
+    description: 'AI assistants I use to move faster without losing the thread.',
+    skills: [
+      { name: 'Claude', icon: 'mdi-creation', desc: 'AI assistant for writing, reviewing and reasoning about code.' },
+      { name: 'GitHub Copilot', icon: 'mdi-robot-outline', desc: 'In-editor AI completion for everyday coding.' },
+      { name: 'OpenCode', icon: 'mdi-console-line', desc: 'Open-source terminal client for running AI coding agents.' },
     ]
   }
 ]
 
-export const showTooltip = ref(false)
-export const logoRef = ref(null)
-export const tooltipRef = ref(null)
-export const tooltipStyle = ref({})
-
-export const updateTooltipPosition = async () => {
-  if (logoRef.value && tooltipRef.value) {
-    const { x, y } = await computePosition(logoRef.value.$el || logoRef.value, tooltipRef.value, {
-      placement: 'top',
-      middleware: [offset(8), flip(), shift()],
-    })
-    tooltipStyle.value = {
-      position: 'absolute',
-      left: `${x}px`,
-      top: `${y}px`,
-      zIndex: 1000,
-    }
-  }
-}
-
-watch(showTooltip, (val) => {
-  if (val) updateTooltipPosition()
-})
-
 // NavBar items
 export const navItems = [
-  { title: 'Home', to: '#' },
-  { title: 'Projects', to: '#projects' },
+  { title: 'Work', to: '#projects' },
   { title: 'Skills', to: '#skills' },
+  { title: 'Resume', to: '#resume' },
   { title: 'Contact', to: '#contact' },
 ]
+
+// Resume / CV
+// Drop your PDF at public/resume.pdf and it is served from this path.
+export const resume = {
+  file: '/resume.pdf',
+  downloadName: 'Maria-Desiree-Paran-Resume.pdf',
+  updated: 'November 2026',
+  highlights: [
+    { label: 'Focus', value: 'Software engineering' },
+    { label: 'Core stack', value: 'Vue, Vuetify, Laravel, TypeScript' },
+    { label: 'Based in', value: 'Philippines' },
+    { label: 'Open to', value: 'Full-time roles & freelance' },
+  ],
+}
 
 // AppFooter items
 export const footerItems = [

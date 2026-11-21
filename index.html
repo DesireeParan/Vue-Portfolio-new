@@ -2,9 +2,28 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8">
-    <link rel="icon" href="https://products.aspose.app/images/groupdocs_html-app.png" type="image/png">
+    <link rel="icon" href="/favicon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Desiree's Portfolio</title>
+    <meta name="description" content="Maria Desiree Paran — Software Engineer. Selected work, skills and résumé.">
+    <title>Maria Desiree Paran — Software Engineer</title>
+    <script>
+      // Resolve the colour scheme before first paint so there is no flash.
+      (function () {
+        try {
+          var stored = localStorage.getItem('portfolio-theme');
+          var dark =
+            stored === 'portfolioDark' ||
+            (stored !== 'portfolioLight' &&
+              window.matchMedia &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+          document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+          document.documentElement.style.backgroundColor = dark ? '#0d1a2d' : '#ffffff';
+        } catch (e) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="app"></div>

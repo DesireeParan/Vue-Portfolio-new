@@ -1,6 +1,5 @@
-
 <template>
-  <v-app class="main-gradient-bg">
+  <v-app>
     <NavBar />
     <v-main>
       <Main />

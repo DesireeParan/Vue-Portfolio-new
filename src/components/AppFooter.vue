@@ -1,30 +1,29 @@
 <template>
-  <v-footer
-    height="64"
-    class="custom-footer modern-footer"
-  >
-    <div class="mx-auto d-flex align-center modern-footer-content">
-      <span class="footer-text">&copy; 2025 Maria Desiree Paran &mdash; Full Stack Developer</span>
-      <v-spacer />
-      <a
-        v-for="item in items"
-        :key="item.title"
-        class="d-inline-block mx-2 social-link modern-social-link"
-        :href="item.href"
-        rel="noopener noreferrer"
-        target="_blank"
-        :title="item.title"
-      >
-        <v-icon
-          :icon="item.icon"
-          :size="24"
-        />
-      </a>
+  <v-footer class="custom-footer">
+    <div class="footer-inner">
+      <span class="footer-text">
+        &copy; {{ year }} Maria Desiree Paran &mdash; Software Engineer
+      </span>
+
+      <div class="footer-socials">
+        <a
+          v-for="item in items"
+          :key="item.title"
+          class="social-link"
+          :href="item.href"
+          rel="noopener noreferrer"
+          :target="item.href.startsWith('mailto:') ? '_self' : '_blank'"
+          :title="item.title"
+          :aria-label="item.title"
+        >
+          <v-icon :icon="item.icon" :size="20" />
+        </a>
+      </div>
     </div>
   </v-footer>
 </template>
 
 <script setup>
 import { footerItems as items } from '@/assets/js/script.js'
+const year = new Date().getFullYear()
 </script>
-

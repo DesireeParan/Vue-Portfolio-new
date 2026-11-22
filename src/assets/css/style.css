@@ -46,6 +46,7 @@
   --tracking-caps: 0.12em; /* uppercase labels */
   --gutter: 24px;
   --section-y: 48px;
+  --nav-h: 68px;         /* must match <v-app-bar height> in NavBar.vue */
   --maxw: 1180px;
 
   /* Elevation — restrained */
@@ -129,6 +130,18 @@ body {
   max-width: var(--maxw);
   margin: 0 auto;
   padding: 0 var(--gutter);
+}
+
+/* Every section (hero included) fills the viewport below the sticky navbar,
+   with its content centred. Taller content simply grows past the minimum. */
+.section,
+.hero {
+  min-height: calc(100vh - var(--nav-h));
+  min-height: calc(100svh - var(--nav-h));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  scroll-margin-top: var(--nav-h);
 }
 
 .section {

@@ -135,11 +135,6 @@
             </div>
 
             <div class="project-body">
-              <div class="project-meta-row">
-                <span class="project-status">{{ project.subtitle }}</span>
-                <span class="project-number">{{ String(i + 1).padStart(2, '0') }}</span>
-              </div>
-
               <h3 class="project-title">{{ project.title }}</h3>
               <div class="project-role">{{ project.role }}</div>
               <p class="project-desc">{{ project.description }}</p>
@@ -261,12 +256,6 @@
                 <v-icon class="btn-icon-trail">mdi-open-in-new</v-icon>
               </v-btn>
             </div>
-
-            <!-- Shown only while the PDF has not been added yet -->
-            <div v-if="resumeMissing" class="resume-missing">
-              No file found at <code>public{{ resume.file }}</code> yet — save your
-              PDF there and these buttons will start working. Nothing else to change.
-            </div>
           </div>
 
           <aside class="resume-aside">
@@ -361,7 +350,6 @@ import {
 } from '@/assets/js/script.js'
 
 const loading = ref(true)
-const resumeMissing = ref(false)
 let observer = null
 
 /* ---------- Hero terminal ---------- */
@@ -413,8 +401,6 @@ function runTerminal() {
 }
 
 onMounted(() => {
-  checkResume()
-
   const timer = setTimeout(async () => {
     loading.value = false
     await nextTick()
@@ -429,26 +415,13 @@ onMounted(() => {
   })
 })
 
-/**
- * The résumé PDF is dropped in by hand, so it may not be there yet.
- * A HEAD request tells us whether to show the "add your file" hint.
- */
-async function checkResume() {
-  try {
-    const res = await fetch(resume.file, { method: 'HEAD' })
-    const type = res.headers.get('content-type') || ''
-    // A dev server rewrites unknown paths to index.html, so a 200 that
-    // returns HTML still means the PDF is absent.
-    resumeMissing.value = !res.ok || type.includes('text/html')
-  } catch {
-    resumeMissing.value = true
-  }
-}
-
+// Reveal state lives in a data attribute, not a class: Vuetify re-writes a
+// v-card's whole class list when the theme changes, which would drop a
+// manually added class and hide the card again.
 function setupReveal() {
   const targets = document.querySelectorAll('.reveal')
   if (!('IntersectionObserver' in window)) {
-    targets.forEach((el) => el.classList.add('is-visible'))
+    targets.forEach((el) => el.setAttribute('data-revealed', ''))
     return
   }
 
@@ -456,7 +429,7 @@ function setupReveal() {
     (entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible')
+          entry.target.setAttribute('data-revealed', '')
           observer.unobserve(entry.target)
         }
       })

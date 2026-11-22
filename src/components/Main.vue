@@ -151,12 +151,32 @@
             class="project-card reveal"
             :style="{ '--i': i }"
           >
-            <div class="project-media">
+            <div class="project-media" :data-preview="previewState(i)">
               <img
                 :src="project.image"
                 :alt="project.title"
                 class="project-thumb"
                 loading="lazy"
+              />
+              <!--
+                Live preview of the deployed project, layered over the static
+                thumbnail. It only mounts once the card scrolls into view, and
+                if the site never loads (offline, or it starts refusing to be
+                framed) the frame stays transparent and the image below shows.
+              -->
+              <iframe
+                v-if="project.live && livePreviews.has(i)"
+                :src="project.live"
+                class="project-frame"
+                :class="{ 'is-ready': loadedPreviews.has(i) }"
+                :title="`Live preview of ${project.title}`"
+                loading="lazy"
+                tabindex="-1"
+                aria-hidden="true"
+                scrolling="no"
+                sandbox="allow-scripts allow-same-origin"
+                referrerpolicy="no-referrer"
+                @load="onPreviewLoad(i)"
               />
               <span class="project-pill project-badge">{{ project.role }}</span>
 
@@ -463,6 +483,7 @@ onMounted(() => {
     setupReveal()
     setupToolFit()
     setupHeroReplay()
+    setupPreviews()
 
     // Dev-only preview: open the site with ?toast=ok or ?toast=err to see the
     // toast without sending anything. Stripped from production builds.
@@ -479,6 +500,7 @@ onMounted(() => {
     if (observer) observer.disconnect()
     if (resetObserver) resetObserver.disconnect()
     if (heroObserver) heroObserver.disconnect()
+    if (previewObserver) previewObserver.disconnect()
     toolObservers.forEach((ro) => ro.disconnect())
     toolObservers = []
   })
@@ -509,6 +531,63 @@ onUnmounted(() => {
 // Hostname shown in each project's browser-style header.
 const hostOf = (url) => {
   try { return new URL(url).host } catch { return '' }
+}
+
+/* ---------- Live project previews ---------- */
+
+// Each card embeds its deployed site so the thumbnail reflects whatever is
+// live right now, with the static image in projects.js as the fallback.
+//
+// Two separate sets, because mounting the frame and the frame actually
+// rendering are different moments: `livePreviews` holds the cards that have
+// scrolled into view (so the iframe exists), `loadedPreviews` holds the ones
+// that fired `load` (so it's safe to fade the image out). A site that never
+// responds stays in the first set and not the second, which leaves the
+// fallback image showing instead of a blank rectangle.
+const livePreviews = ref(new Set())
+const loadedPreviews = ref(new Set())
+let previewObserver = null
+
+// Drives the wrapper's data-preview attribute, which the CSS uses to fade
+// between the image and the frame.
+const previewState = (i) => {
+  if (loadedPreviews.value.has(i)) return 'live'
+  if (livePreviews.value.has(i)) return 'loading'
+  return 'static'
+}
+
+const onPreviewLoad = (i) => {
+  // Reassigning rather than mutating: a Set's contents aren't reactive.
+  loadedPreviews.value = new Set(loadedPreviews.value).add(i)
+}
+
+function setupPreviews() {
+  // Data saver on, or a connection metered/slow enough that loading three
+  // extra apps would be rude — keep the static images.
+  const conn = navigator.connection
+  if (conn?.saveData || /2g/.test(conn?.effectiveType || '')) return
+
+  const cards = Array.from(document.querySelectorAll('.project-media'))
+  if (!cards.length) return
+
+  if (!('IntersectionObserver' in window)) return // fallback images stand in
+
+  previewObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return
+        const i = cards.indexOf(entry.target)
+        if (i === -1) return
+        livePreviews.value = new Set(livePreviews.value).add(i)
+        // Previews are never torn down once loaded — reloading the site each
+        // time the card scrolls past would hammer the host for no benefit.
+        previewObserver.unobserve(entry.target)
+      })
+    },
+    { rootMargin: '200px 0px' } // start loading just before the card appears
+  )
+
+  cards.forEach((el) => previewObserver.observe(el))
 }
 
 // Reveal state lives in a data attribute, not a class: Vuetify re-writes a

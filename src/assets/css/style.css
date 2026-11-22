@@ -784,6 +784,45 @@ body {
 
 .project-card:hover .project-thumb { transform: scale(1.04); }
 
+/* Live preview of the deployed site, sitting on top of the static thumbnail.
+   The frame is rendered at a desktop width and scaled down, so cards show the
+   desktop layout rather than each site's mobile breakpoint. */
+.project-frame {
+  position: absolute;
+  inset: 0;
+  width: 1440px;                  /* desktop viewport, then scaled to fit */
+  height: 900px;
+  border: 0;
+  transform: scale(calc(100% / 1440 * 1px));
+  transform-origin: top left;
+  pointer-events: none;           /* the card stays clickable, the frame inert */
+  opacity: 0;                     /* fades in once the site reports it loaded */
+  transition: opacity 0.45s ease, transform 0.6s ease;
+}
+
+/* Width-based scale factor. The frame is 1440px wide inside a card that is
+   typically ~380px, so it's scaled by the ratio of the two. */
+.project-media {
+  container-type: inline-size;
+}
+
+.project-frame.is-ready { opacity: 1; }
+
+@container (min-width: 0px) {
+  .project-frame {
+    transform: scale(calc(100cqw / 1440));
+  }
+  .project-card:hover .project-frame.is-ready {
+    transform: scale(calc(100cqw / 1440 * 1.04));
+  }
+}
+
+/* Keep the thumbnail underneath until the frame is confirmed loaded, so a
+   site that's down or slow leaves the image showing rather than a blank box. */
+.project-media[data-preview='live'] .project-thumb { opacity: 0; }
+
+.project-thumb { transition: transform 0.6s ease, opacity 0.45s ease; }
+
 /* Glass pills floating on the screenshot */
 .project-pill {
   position: absolute;
@@ -2140,6 +2179,7 @@ body {
   .custom-footer.v-footer,
   .project-thumb,
   .project-media,
+  .project-frame,
   .project-pop,
   .project-link {
     transition: none !important;

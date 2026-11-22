@@ -41,7 +41,7 @@
   --radius: 10px;
   --radius-lg: 14px;
   --gutter: 24px;
-  --section-y: 112px;
+  --section-y: 48px;
   --maxw: 1180px;
 
   /* Elevation — restrained */
@@ -110,7 +110,7 @@ body {
   font-family: var(--font-sans) !important;
 }
 
-.v-main { background: var(--bg); }
+.v-main { background: var(--bg); padding-top: 0 !important; }
 
 ::selection {
   background: var(--accent);
@@ -295,7 +295,7 @@ body {
    ============================================================ */
 
 .hero {
-  padding-top: 104px;
+  padding-top: var(--section-y);
   padding-bottom: var(--section-y);
 }
 
@@ -553,34 +553,6 @@ body {
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
-}
-
-.project-meta-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 14px;
-}
-
-.project-status {
-  font-family: var(--font-mono);
-  font-size: var(--fs-label);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--accent);
-  padding: 4px 9px;
-  border: 1px solid var(--line);
-  border-radius: 99px;
-  background: var(--accent-soft);
-  white-space: nowrap;
-}
-
-.project-number {
-  font-family: var(--font-mono);
-  font-size: var(--fs-label);
-  letter-spacing: 0.1em;
-  color: var(--ink-faint);
-  margin-left: auto;
 }
 
 .project-title {
@@ -1141,7 +1113,7 @@ body {
   transition: opacity 0.6s ease, transform 0.6s ease;
 }
 
-.reveal.is-visible {
+.reveal[data-revealed] {
   opacity: 1;
   transform: none;
 }
@@ -1166,7 +1138,7 @@ body {
    --i is set per element in the template. Declared AFTER the shorthand
    above, which would otherwise reset the delay to 0.
    The delay must be on the element while it is transitioning IN, so it is
-   applied to the element generally rather than only once .is-visible lands. */
+   applied to the element generally rather than only once [data-revealed] lands. */
 .reveal[style*='--i'] {
   transition-delay: calc(var(--i) * 80ms);
 }
@@ -1187,7 +1159,7 @@ body {
   transition: width 0.55s ease 0.15s;
 }
 
-.section-head.is-visible .section-index::after { width: 100%; }
+.section-head[data-revealed] .section-index::after { width: 100%; }
 
 /* Active nav link — the section currently in view.
    Indicated by weight and colour only; no underline. */
@@ -1244,11 +1216,10 @@ body {
    ============================================================ */
 
 @media (max-width: 960px) {
-  :root { --section-y: 80px; }
+  :root { --section-y: 32px; }
 
   .hero-grid { grid-template-columns: 1fr; gap: 44px; }
   .contact-grid { grid-template-columns: 1fr; gap: 40px; }
-  .hero { padding-top: 72px; }
 
   .resume-card { grid-template-columns: 1fr; }
   .resume-aside {
@@ -1258,9 +1229,12 @@ body {
 }
 
 @media (max-width: 600px) {
-  :root { --gutter: 20px; --section-y: 64px; }
+  :root { --gutter: 20px; --section-y: 24px; }
 
-  .hero-title { font-size: var(--fs-heading); }
+  .hero-grid { gap: 36px; }
+  .hero-eyebrow { margin-bottom: 20px; }
+  .hero-title { font-size: var(--fs-heading); margin-bottom: 20px; }
+  .hero-copy { margin-bottom: 28px; }
   .hero-actions { gap: 10px; }
   .hero-actions .v-btn { width: 100%; }
   .project-grid { grid-template-columns: 1fr; gap: 20px; }
@@ -1276,5 +1250,5 @@ body {
   .terminal-body { padding: 18px 15px 20px; min-height: 0; }
   .terminal-path { display: none; }
   .footer-inner { flex-direction: column; align-items: flex-start; gap: 12px; }
-  .section-head { flex-direction: column; gap: 6px; margin-bottom: 34px; }
+  .section-head { gap: 12px; margin-bottom: 34px; }
 }

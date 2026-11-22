@@ -135,11 +135,6 @@
             </div>
 
             <div class="project-body">
-              <div class="project-meta-row">
-                <span class="project-status">{{ project.subtitle }}</span>
-                <span class="project-number">{{ String(i + 1).padStart(2, '0') }}</span>
-              </div>
-
               <h3 class="project-title">{{ project.title }}</h3>
               <div class="project-role">{{ project.role }}</div>
               <p class="project-desc">{{ project.description }}</p>
@@ -445,10 +440,13 @@ async function checkResume() {
   }
 }
 
+// Reveal state lives in a data attribute, not a class: Vuetify re-writes a
+// v-card's whole class list when the theme changes, which would drop a
+// manually added class and hide the card again.
 function setupReveal() {
   const targets = document.querySelectorAll('.reveal')
   if (!('IntersectionObserver' in window)) {
-    targets.forEach((el) => el.classList.add('is-visible'))
+    targets.forEach((el) => el.setAttribute('data-revealed', ''))
     return
   }
 
@@ -456,7 +454,7 @@ function setupReveal() {
     (entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible')
+          entry.target.setAttribute('data-revealed', '')
           observer.unobserve(entry.target)
         }
       })

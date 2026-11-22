@@ -13,8 +13,8 @@
           :href="item.href"
           rel="noopener noreferrer"
           :target="item.href.startsWith('mailto:') ? '_self' : '_blank'"
-          :title="item.title"
           :aria-label="item.title"
+          :data-tip="item.title"
         >
           <v-icon :icon="item.icon" :size="20" />
         </a>

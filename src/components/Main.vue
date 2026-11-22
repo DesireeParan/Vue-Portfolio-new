@@ -44,40 +44,67 @@
 
           </div>
 
-          <!-- Terminal -->
-          <div class="terminal" aria-hidden="true">
-            <div class="terminal-bar">
-              <div class="terminal-dots">
-                <span class="terminal-dot"></span>
-                <span class="terminal-dot"></span>
-                <span class="terminal-dot"></span>
-              </div>
-              <span class="terminal-path">~/desiree</span>
-              <span class="terminal-shell">zsh</span>
+          <!-- Virtual machine console -->
+          <div class="terminal vm" aria-hidden="true">
+            <div class="terminal-bar vm-bar">
+              <span class="vm-title">
+                <v-icon class="vm-icon">mdi-monitor</v-icon>desiree-dev
+              </span>
+              <span class="vm-badge"><span class="vm-badge-dot"></span>Running</span>
+              <span class="vm-controls">
+                <v-icon class="vm-icon">mdi-power</v-icon>
+                <v-icon class="vm-icon">mdi-restore</v-icon>
+                <v-icon class="vm-icon">mdi-fullscreen</v-icon>
+              </span>
             </div>
 
-            <div class="terminal-body">
-              <div
-                v-for="(line, i) in visibleLines"
-                :key="i"
-                class="terminal-line"
-                :class="line.blank ? 'terminal-blank' : ''"
-              >
-                <template v-if="!line.blank">
-                  <template v-if="line.type === 'cmd'">
-                    <span class="terminal-prompt">$</span><span class="terminal-cmd">{{ line.text }}</span>
-                  </template>
-                  <template v-else>
-                    <span class="terminal-out" :class="line.accent ? 'accent' : ''">
-                      <span v-if="line.bullet" class="terminal-bullet">●</span>{{ line.text }}
-                    </span>
-                  </template>
-                </template>
+            <div class="vm-desktop">
+              <div class="vm-win vm-win-profile" :class="{ 'is-in': revealed >= 1 }">
+                <div class="vm-win-bar">
+                  <span class="vm-win-dots"><i></i><i></i><i></i></span>
+                  <span class="vm-win-title">profile</span>
+                </div>
+                <div class="vm-win-body vm-profile">
+                  <span class="vm-avatar">MD</span>
+                  <div>
+                    <div class="vm-profile-name">Maria Desiree Paran</div>
+                    <div class="vm-profile-role">Software Engineer</div>
+                    <div class="vm-profile-status">
+                      <span class="vm-badge-dot"></span>open to conversations
+                    </div>
+                  </div>
+                </div>
               </div>
 
-              <div v-if="typingDone" class="terminal-line">
-                <span class="terminal-prompt">$</span><span class="terminal-cursor"></span>
+              <div class="vm-win vm-win-editor" :class="{ 'is-in': revealed >= 2 }">
+                <div class="vm-win-bar">
+                  <span class="vm-win-dots"><i></i><i></i><i></i></span>
+                  <span class="vm-win-title">focus.md</span>
+                </div>
+                <div class="vm-win-body vm-code">
+                  <div class="vm-code-line"><span class="vm-ln">1</span><span class="vm-h"># focus</span></div>
+                  <div class="vm-code-line"><span class="vm-ln">2</span><span class="vm-li">software engineering</span></div>
+                  <div class="vm-code-line"><span class="vm-ln">3</span><span class="vm-li">clear interactions</span></div>
+                  <div class="vm-code-line">
+                    <span class="vm-ln">4</span><span class="vm-li">maintainable code</span><span v-if="typingDone" class="terminal-cursor"></span>
+                  </div>
+                </div>
               </div>
+            </div>
+
+            <div class="vm-taskbar">
+              <span class="vm-start"><v-icon class="vm-icon">mdi-view-grid-outline</v-icon></span>
+              <span class="vm-task" :class="{ 'is-in': revealed >= 1 }">
+                <v-icon class="vm-icon">mdi-account-circle-outline</v-icon>profile
+              </span>
+              <span class="vm-task" :class="{ 'is-in': revealed >= 2 }">
+                <v-icon class="vm-icon">mdi-file-document-outline</v-icon>focus.md
+              </span>
+              <span class="vm-tray">
+                <v-icon class="vm-icon">mdi-wifi</v-icon>
+                <v-icon class="vm-icon">mdi-volume-high</v-icon>
+                <span class="vm-clock">{{ clock }}</span>
+              </span>
             </div>
           </div>
         </div>
@@ -97,68 +124,78 @@
         </div>
 
         <div class="project-grid">
-          <v-card
+          <article
             v-for="(project, i) in projects"
             :key="project.title"
             class="project-card reveal"
             :style="{ '--i': i }"
           >
-            <div class="project-thumb-wrap">
-              <v-img
+            <div class="project-media">
+              <img
                 :src="project.image"
-                height="220"
-                class="project-thumb"
-                cover
                 :alt="project.title"
+                class="project-thumb"
+                loading="lazy"
               />
+              <span class="project-pill project-badge">{{ project.role }}</span>
 
-              <a
-                v-if="project.link && project.link !== '#'"
-                class="project-launch"
-                :href="project.link"
-                target="_blank"
-                rel="noopener noreferrer"
-                :aria-label="`View ${project.title} (opens in a new tab)`"
-                :title="`View ${project.title}`"
-              >
-                <v-icon size="18">mdi-arrow-top-right</v-icon>
-              </a>
-
-              <span
-                v-else
-                class="project-launch is-disabled"
-                :title="`${project.title} is not publicly available`"
-                aria-hidden="true"
-              >
-                <v-icon size="18">mdi-lock-outline</v-icon>
+              <div class="project-info-wrap" :class="{ 'is-open': openInfo === i }">
+                <button
+                  type="button"
+                  class="project-pill project-info"
+                  :aria-label="`About ${project.title}`"
+                  :aria-expanded="openInfo === i"
+                  :aria-controls="`project-info-${i}`"
+                  @click="toggleInfo(i)"
+                >
+                  <v-icon icon="mdi-information-outline" class="project-pill-icon" />
+                </button>
+                <div :id="`project-info-${i}`" class="project-pop" role="tooltip">
+                  {{ project.description }}
+                </div>
+              </div>
+              <span class="project-pill project-url">
+                <v-icon
+                  :icon="project.link && project.link !== '#' ? 'mdi-link-variant' : 'mdi-lock-outline'"
+                  class="project-pill-icon"
+                />
+                <span class="project-host">{{ hostOf(project.link) || 'private project' }}</span>
+                <v-icon icon="mdi-arrow-top-right" class="project-pill-icon project-pill-arrow" />
               </span>
             </div>
 
             <div class="project-body">
-              <h3 class="project-title">{{ project.title }}</h3>
-              <div class="project-role">{{ project.role }}</div>
-              <p class="project-desc">{{ project.description }}</p>
+              <h3 class="project-title">
+                <a
+                  v-if="project.link && project.link !== '#'"
+                  class="project-link"
+                  :href="project.link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  :aria-label="`${project.title} (opens in a new tab)`"
+                >{{ project.title }}</a>
+                <template v-else>{{ project.title }}</template>
+              </h3>
 
-              <div class="project-tools">
-                <v-chip
-                  v-for="tool in project.tools"
-                  :key="tool"
-                  class="project-tool-chip"
-                  variant="outlined"
-                  size="small"
-                >
-                  {{ tool }}
-                </v-chip>
-              </div>
-
-              <div
-                v-if="!project.link || project.link === '#'"
-                class="project-unavailable"
-              >
-                Not publicly available
-              </div>
+              <ul class="project-tools" aria-label="Built with" :data-i="i">
+                <li v-for="tool in project.tools" :key="tool" class="project-tool">{{ tool }}</li>
+                <!-- Shown only when some tools don't fit on the single row (see fitTools) -->
+                <li class="project-more-wrap" :class="{ 'is-open': openMore === i }" hidden>
+                  <button
+                    type="button"
+                    class="project-tool project-more"
+                    :aria-label="`Show ${moreTools[i]?.length || 0} more tools`"
+                    :aria-expanded="openMore === i"
+                    :aria-controls="`project-more-${i}`"
+                    @click="toggleMore(i)"
+                  >+{{ moreTools[i]?.length || 0 }}</button>
+                  <div :id="`project-more-${i}`" class="project-more-pop" role="tooltip">
+                    <span v-for="t in moreTools[i]" :key="t" class="project-more-item">{{ t }}</span>
+                  </div>
+                </li>
+              </ul>
             </div>
-          </v-card>
+          </article>
         </div>
       </section>
 
@@ -174,35 +211,7 @@
           </div>
         </div>
 
-        <div
-          v-for="(group, gi) in skillGroups"
-          :key="group.group"
-          class="skill-group reveal"
-          :style="{ '--i': gi }"
-        >
-          <div class="skill-group-head">
-            <span class="skill-group-marker"></span>
-            <span class="skill-group-name">{{ group.group }}</span>
-            <span class="skill-group-desc">{{ group.description }}</span>
-            <span class="skill-group-count">{{ group.skills.length }}</span>
-          </div>
-
-          <div class="skill-grid">
-            <div
-              v-for="skill in group.skills"
-              :key="skill.name"
-              class="skill-item"
-            >
-              <span class="skill-icon-wrap">
-                <v-icon :icon="skill.icon" class="skill-icon" />
-              </span>
-              <div>
-                <div class="skill-label">{{ skill.name }}</div>
-                <div class="skill-desc">{{ skill.desc }}</div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <SkillsExplorer />
       </section>
 
       <!-- ============ RESUME ============ -->
@@ -224,16 +233,18 @@
               <span class="resume-file-icon">
                 <v-icon>mdi-file-document-outline</v-icon>
               </span>
-              <div>
-                <div class="resume-file-name">{{ resume.downloadName }}</div>
-                <div class="resume-file-meta">PDF · Updated {{ resume.updated }}</div>
-              </div>
+              <span class="resume-file-meta">PDF · Updated {{ resume.updated }}</span>
             </div>
 
+            <h3 class="resume-heading">Everything in one page</h3>
             <p class="resume-copy">
               Download a copy to read offline, or open it in a new tab to skim first.
               Happy to send a tailored version if you're hiring for something specific.
             </p>
+
+            <ul class="resume-includes" aria-label="What's inside">
+              <li v-for="label in resume.includes" :key="label">{{ label }}</li>
+            </ul>
 
             <div class="resume-actions">
               <v-btn
@@ -261,12 +272,24 @@
           <aside class="resume-aside">
             <div class="resume-aside-title">At a glance</div>
             <div
-              v-for="item in resume.highlights"
+              v-for="(item, i) in resume.highlights"
               :key="item.label"
               class="resume-highlight"
+              :style="{ '--n': i }"
             >
-              <div class="resume-highlight-label">{{ item.label }}</div>
-              <div class="resume-highlight-value">{{ item.value }}</div>
+              <span class="resume-highlight-icon">
+                <v-icon>{{ item.icon }}</v-icon>
+              </span>
+              <div class="resume-highlight-body">
+                <div class="resume-highlight-label">{{ item.label }}</div>
+                <ul v-if="item.tags" class="resume-tags" aria-label="Core stack">
+                  <li v-for="tag in item.tags" :key="tag" class="resume-tag">{{ tag }}</li>
+                </ul>
+                <div v-else class="resume-highlight-value">
+                  <span v-if="item.status" class="resume-status-dot" aria-hidden="true"></span>
+                  {{ item.value }}
+                </div>
+              </div>
             </div>
           </aside>
         </div>
@@ -289,27 +312,14 @@
               software engineering. I usually reply within a day or two.
             </p>
 
-            <div class="contact-direct">
-              <a
-                v-for="item in footerItems"
-                :key="item.title"
-                class="contact-direct-item"
-                :href="item.href"
-                :target="item.href.startsWith('mailto:') ? '_self' : '_blank'"
-                rel="noopener noreferrer"
-              >
-                <v-icon>{{ item.icon }}</v-icon>
-                {{ item.title }}
-              </a>
-            </div>
           </div>
 
           <v-card class="contact-form-card reveal" :style="{ '--i': 1 }">
             <v-form class="contact-form" @submit.prevent="submitMessage">
-              <v-text-field v-model="contactForm.subject" label="Subject" class="mb-3" />
-              <v-text-field v-model="contactForm.name" label="Your name" class="mb-3" />
-              <v-text-field v-model="contactForm.email" label="Your email" type="email" class="mb-3" />
-              <v-textarea v-model="contactForm.message" label="Your message" rows="5" class="mb-3" />
+              <v-text-field v-model="contactForm.subject" placeholder="Subject" aria-label="Subject" class="mb-3" />
+              <v-text-field v-model="contactForm.name" placeholder="Your name" aria-label="Your name" class="mb-3" />
+              <v-text-field v-model="contactForm.email" placeholder="Your email" aria-label="Your email" type="email" class="mb-3" />
+              <v-textarea v-model="contactForm.message" placeholder="Your message" aria-label="Your message" rows="5" class="mb-3" />
 
               <v-btn
                 :loading="sending"
@@ -320,16 +330,31 @@
               >
                 Send message
               </v-btn>
-
-              <div
-                v-if="sendStatus"
-                class="form-status"
-                :class="sendStatus === 'Message sent successfully!' ? 'is-ok' : 'is-err'"
-              >
-                {{ sendStatus }}
-              </div>
             </v-form>
           </v-card>
+
+          <v-snackbar
+            v-model="toastOpen"
+            :timeout="30000"
+            location="bottom"
+            class="toast"
+            :class="toastOk ? 'is-ok' : 'is-err'"
+            role="status"
+          >
+            <v-icon class="toast-icon">
+              {{ toastOk ? 'mdi-check-circle-outline' : 'mdi-alert-circle-outline' }}
+            </v-icon>
+            {{ toastText }}
+            <template #actions>
+              <v-btn
+                icon="mdi-close"
+                size="small"
+                variant="text"
+                aria-label="Dismiss"
+                @click="toastOpen = false"
+              />
+            </template>
+          </v-snackbar>
         </div>
       </section>
     </template>
@@ -337,11 +362,10 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
+import SkillsExplorer from './SkillsExplorer.vue'
 import {
   projects,
-  skillGroups,
-  footerItems,
   resume,
   contactForm,
   sending,
@@ -349,27 +373,29 @@ import {
   submitMessage,
 } from '@/assets/js/script.js'
 
+// Toast for the contact form. sendStatus is cleared when it closes so the
+// same message can show again next time.
+const toastOpen = computed({
+  get: () => !!sendStatus.value,
+  set: (open) => { if (!open) sendStatus.value = '' },
+})
+const toastText = ref('')
+const toastOk = ref(false)
+watch(sendStatus, (msg) => {
+  if (!msg) return // keep the old text while the toast fades out
+  toastText.value = msg
+  toastOk.value = msg === 'Message sent successfully!'
+})
+
 const loading = ref(true)
 let observer = null
 
-/* ---------- Hero terminal ---------- */
+/* ---------- Hero VM desktop ---------- */
 
-const terminalLines = [
-  { type: 'cmd', text: 'whoami' },
-  { type: 'out', text: 'Maria Desiree Paran' },
-  { blank: true },
-  { type: 'cmd', text: 'cat focus.txt' },
-  { type: 'out', text: 'software engineering', accent: true },
-  { type: 'out', text: 'clear interactions', accent: true },
-  { type: 'out', text: 'maintainable code', accent: true },
-  { blank: true },
-  { type: 'cmd', text: 'status --now' },
-  { type: 'out', text: 'open to conversations', bullet: true },
-]
-
+// The "profile" window opens first, then the "focus.md" editor, then its cursor starts blinking.
+const DESKTOP_STEPS = 2
 const revealed = ref(0)
 const typingDone = ref(false)
-const visibleLines = computed(() => terminalLines.slice(0, revealed.value))
 let lineTimer = null
 
 function runTerminal() {
@@ -378,46 +404,141 @@ function runTerminal() {
     window.matchMedia &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-  // No animation when motion is reduced — show the finished session.
+  // No animation when motion is reduced — show the finished desktop.
   if (reduced) {
-    revealed.value = terminalLines.length
+    revealed.value = DESKTOP_STEPS
     typingDone.value = true
     return
   }
 
   const step = () => {
-    if (revealed.value >= terminalLines.length) {
+    if (revealed.value >= DESKTOP_STEPS) {
       typingDone.value = true
       return
     }
     revealed.value += 1
-    const line = terminalLines[revealed.value - 1]
-    // Commands pause a touch longer than the output they produce.
-    const delay = line.blank ? 90 : line.type === 'cmd' ? 320 : 150
-    lineTimer = setTimeout(step, delay)
+    lineTimer = setTimeout(step, revealed.value >= DESKTOP_STEPS ? 600 : 520)
   }
 
-  lineTimer = setTimeout(step, 260)
+  lineTimer = setTimeout(step, 320)
 }
+
+// Taskbar clock — the visitor's local time, so it reads like a real machine.
+const clock = ref('')
+let clockTimer = null
+const tick = () => {
+  clock.value = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+}
+onMounted(() => {
+  tick()
+  clockTimer = setInterval(tick, 15000)
+})
+onUnmounted(() => clearInterval(clockTimer))
 
 onMounted(() => {
   const timer = setTimeout(async () => {
     loading.value = false
     await nextTick()
     setupReveal()
+    setupToolFit()
     runTerminal()
+
+    // Dev-only preview: open the site with ?toast=ok or ?toast=err to see the
+    // toast without sending anything. Stripped from production builds.
+    if (import.meta.env.DEV) {
+      const preview = new URLSearchParams(window.location.search).get('toast')
+      if (preview === 'ok') sendStatus.value = 'Message sent successfully!'
+      else if (preview === 'err') sendStatus.value = 'Failed to send message. Please try again later.'
+    }
   }, 900)
 
   onUnmounted(() => {
     clearTimeout(timer)
     clearTimeout(lineTimer)
     if (observer) observer.disconnect()
+    toolObservers.forEach((ro) => ro.disconnect())
+    toolObservers = []
   })
 })
+
+// Project info popover: opens on hover (mouse) or click/tap (touch, keyboard).
+const openMore = ref(null)
+const moreTools = ref({}) // project index -> names of the tools that didn't fit the row
+const toggleMore = (i) => { openMore.value = openMore.value === i ? null : i }
+const openInfo = ref(null)
+const toggleInfo = (i) => { openInfo.value = openInfo.value === i ? null : i }
+const onInfoPointer = (e) => {
+  if (openInfo.value !== null && !e.target.closest?.('.project-info-wrap')) openInfo.value = null
+  if (openMore.value !== null && !e.target.closest?.('.project-more-wrap')) openMore.value = null
+}
+const onInfoKey = (e) => {
+  if (e.key === 'Escape') { openInfo.value = null; openMore.value = null }
+}
+onMounted(() => {
+  document.addEventListener('pointerdown', onInfoPointer)
+  document.addEventListener('keydown', onInfoKey)
+})
+onUnmounted(() => {
+  document.removeEventListener('pointerdown', onInfoPointer)
+  document.removeEventListener('keydown', onInfoKey)
+})
+
+// Hostname shown in each project's browser-style header.
+const hostOf = (url) => {
+  try { return new URL(url).host } catch { return '' }
+}
 
 // Reveal state lives in a data attribute, not a class: Vuetify re-writes a
 // v-card's whole class list when the theme changes, which would drop a
 // manually added class and hide the card again.
+/* ---------- Tool pills: one row, overflow goes behind "+N" ---------- */
+
+let toolObservers = []
+
+// Show as many pills as fit on a single row; the rest are hidden and listed
+// in the "+N" popover. Measured from layout, so it follows card width.
+function fitTools(ul) {
+  const i = ul.dataset.i
+  const pills = [...ul.querySelectorAll('li.project-tool')]
+  const more = ul.querySelector('.project-more-wrap')
+  if (!pills.length || !more) return
+
+  more.hidden = true
+  pills.forEach((p) => { p.hidden = false })
+
+  const top = pills[0].offsetTop
+  const wrapped = (el) => el.offsetTop > top + 2
+
+  if (!pills.some(wrapped)) {
+    if (moreTools.value[i]?.length) moreTools.value[i] = []
+    return
+  }
+
+  more.hidden = false
+  const shown = [...pills]
+  // Drop pills from the end until the rest sit on row one with the "+N" beside them.
+  while (shown.length > 1 && (wrapped(shown[shown.length - 1]) || wrapped(more))) {
+    shown.pop().hidden = true
+  }
+
+  const names = pills.filter((p) => p.hidden).map((p) => p.textContent.trim())
+  moreTools.value[i] = names
+  if (openMore.value === Number(i) && !names.length) openMore.value = null
+}
+
+function setupToolFit() {
+  if (!('ResizeObserver' in window)) {
+    document.querySelectorAll('.project-tools').forEach(fitTools)
+    return
+  }
+  document.querySelectorAll('.project-tools').forEach((ul) => {
+    // Fires once on observe, then whenever the card width changes.
+    const ro = new ResizeObserver(() => fitTools(ul))
+    ro.observe(ul)
+    toolObservers.push(ro)
+  })
+}
+
 function setupReveal() {
   const targets = document.querySelectorAll('.reveal')
   if (!('IntersectionObserver' in window)) {

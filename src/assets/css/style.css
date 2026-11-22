@@ -32,11 +32,11 @@
   /* Type scale — one heading size, one body size, one small-label size.
      Nothing in this stylesheet may introduce a fourth value. */
   --fs-heading: clamp(2.1rem, 5vw, 2.9rem);
-  --fs-body: 1rem;
-  --fs-label: 0.75rem;
+  --fs-body: 14px;
+  --fs-label: 12px;
 
   /* Icon glyph size (not text) */
-  --fs-icon: 1.15rem;
+  --fs-icon: 16px;
 
   /* Rhythm */
   --radius-sm: 8px;      /* small tiles, menu items, tooltips */
@@ -114,6 +114,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
+  font-size: var(--fs-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -268,6 +269,25 @@ body {
   overflow: visible !important;
 }
 
+/* The logo + name link back to the hero */
+.navbar-brand {
+  display: inline-flex;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  transition: color 0.2s ease;
+}
+
+.navbar-brand:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+@media (hover: hover) {
+  .navbar-brand:hover { color: var(--accent); }
+}
+
 .programmer-icon {
   color: var(--accent) !important;
   font-size: var(--fs-icon) !important;
@@ -363,9 +383,15 @@ body {
 
 .hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: 64px;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 40px;
   align-items: center;
+}
+
+/* The text only fills part of its column, so on wide screens hand the extra
+   width to the VM instead of leaving a gap between the two. */
+@media (min-width: 1281px) {
+  .hero-grid { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
 }
 
 .hero-eyebrow { margin-bottom: 28px; }
@@ -423,66 +449,6 @@ body {
   background: rgba(255, 255, 255, 0.035);
   border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
-
-.terminal-dots { display: flex; gap: 7px; flex: 0 0 auto; }
-
-.terminal-dot {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.2);
-}
-
-/* Traffic lights, muted so they read as texture not decoration */
-.terminal-dot:nth-child(1) { background: #e06a5f; opacity: 0.75; }
-.terminal-dot:nth-child(2) { background: #e0b44a; opacity: 0.75; }
-.terminal-dot:nth-child(3) { background: #57c08a; opacity: 0.75; }
-
-.terminal-path {
-  flex: 1 1 auto;
-  text-align: center;
-  color: rgba(255, 255, 255, 0.5);
-  font-size: var(--fs-label);
-  letter-spacing: 0.04em;
-}
-
-.terminal-shell {
-  color: rgba(255, 255, 255, 0.32);
-  font-size: var(--fs-label);
-  letter-spacing: 0.06em;
-  flex: 0 0 auto;
-}
-
-.terminal-body {
-  padding: 22px 20px 24px;
-  line-height: 1.95;
-  color: rgba(255, 255, 255, 0.86);
-  min-height: 316px;
-  overflow-x: auto;
-}
-
-.terminal-line { white-space: pre-wrap; word-break: break-word; }
-
-/* A command the "user" typed */
-.terminal-cmd { color: rgba(255, 255, 255, 0.95); }
-
-.terminal-prompt {
-  color: #6fd3a0;
-  margin-right: 8px;
-  user-select: none;
-}
-
-/* Output lines */
-.terminal-out { color: rgba(255, 255, 255, 0.72); }
-
-.terminal-out.accent { color: #7fb4ff; }
-
-.terminal-bullet {
-  color: #6fd3a0;
-  margin-right: 8px;
-}
-
-.terminal-blank { height: 0.75em; }
 
 /* ---------- VM console (hero) ---------- */
 
@@ -568,6 +534,10 @@ body {
   z-index: 2;
 }
 
+/* The goals window (and its taskbar button) only exist in the wide layout */
+.vm-win-goals,
+.vm-task-goals { display: none; }
+
 .vm-win-bar {
   display: flex;
   align-items: center;
@@ -626,6 +596,26 @@ body {
 .vm-li { color: #7fb4ff; }
 .vm-li::before { content: '- '; color: rgba(255, 255, 255, 0.35); }
 .vm-code .terminal-cursor { margin-left: 4px; }
+
+/* Wide VM: windows tile across the desktop instead of stacking in one corner.
+   Queries the VM's own width, so it also works in the stacked (tablet) layout. */
+.vm { container-type: inline-size; }
+
+@container (min-width: 640px) {
+  .vm-desktop {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto 1fr;
+    gap: 18px 22px;
+    min-height: 380px;
+    padding: 24px;
+  }
+
+  .vm-win-profile { grid-column: 1; grid-row: 1; width: auto; }
+  .vm-win-editor { grid-column: 1; grid-row: 2; width: auto; margin: 0; align-self: end; }
+  .vm-win-goals { display: block; grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+  .vm-task-goals { display: inline-flex; }
+}
 
 /* Taskbar */
 .vm-taskbar {
@@ -1237,7 +1227,7 @@ body {
 }
 
 .skill-seg .skill-btn.is-icon {
-  width: 30px;
+  width: 34px;
   height: 28px;
   border-radius: var(--radius-pill);
 }
@@ -2217,8 +2207,6 @@ body {
   .resume-actions .v-btn { width: 100%; }
   .contact-form-card.v-card { padding: 20px; }
   .terminal { font-size: var(--fs-label); }
-  .terminal-body { padding: 18px 15px 20px; min-height: 0; }
-  .terminal-path { display: none; }
   .footer-inner { flex-direction: column; align-items: flex-start; gap: 12px; }
   .footer-socials { align-self: center; }
   /* Space between the last section and the footer line */

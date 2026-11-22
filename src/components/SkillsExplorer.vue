@@ -195,7 +195,7 @@
 
 <script setup>
 import { computed, ref, onMounted, onUnmounted } from 'vue'
-import { skillGroups } from '@/assets/js/script.js'
+import { skillGroups } from '@/data/skills.js'
 
 const view = ref('grid')
 const selected = ref([])

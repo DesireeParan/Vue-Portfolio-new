@@ -90,6 +90,24 @@
                   </div>
                 </div>
               </div>
+
+              <!-- Only shown when the VM is wide enough (see .vm-win-goals in style.css) -->
+              <div class="vm-win vm-win-goals" :class="{ 'is-in': revealed >= 3 }">
+                <div class="vm-win-bar">
+                  <span class="vm-win-dots"><i></i><i></i><i></i></span>
+                  <span class="vm-win-title">goals.md</span>
+                </div>
+                <div class="vm-win-body vm-code">
+                  <div class="vm-code-line"><span class="vm-ln">1</span><span class="vm-h"># about</span></div>
+                  <div class="vm-code-line"><span class="vm-ln">2</span><span class="vm-li">software engineer</span></div>
+                  <div class="vm-code-line"><span class="vm-ln">3</span><span class="vm-li">websites and web apps</span></div>
+                  <div class="vm-code-line"><span class="vm-ln">4</span></div>
+                  <div class="vm-code-line"><span class="vm-ln">5</span><span class="vm-h"># goals</span></div>
+                  <div class="vm-code-line"><span class="vm-ln">6</span><span class="vm-li">make complicated things simple</span></div>
+                  <div class="vm-code-line"><span class="vm-ln">7</span><span class="vm-li">write code that lasts</span></div>
+                  <div class="vm-code-line"><span class="vm-ln">8</span><span class="vm-li">ship things people use</span></div>
+                </div>
+              </div>
             </div>
 
             <div class="vm-taskbar">
@@ -99,6 +117,9 @@
               </span>
               <span class="vm-task" :class="{ 'is-in': revealed >= 2 }">
                 <v-icon class="vm-icon">mdi-file-document-outline</v-icon>focus.md
+              </span>
+              <span class="vm-task vm-task-goals" :class="{ 'is-in': revealed >= 3 }">
+                <v-icon class="vm-icon">mdi-target</v-icon>goals.md
               </span>
               <span class="vm-tray">
                 <v-icon class="vm-icon">mdi-wifi</v-icon>
@@ -364,36 +385,36 @@
 <script setup>
 import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
 import SkillsExplorer from './SkillsExplorer.vue'
-import {
-  projects,
-  resume,
-  contactForm,
-  sending,
-  sendStatus,
-  submitMessage,
-} from '@/assets/js/script.js'
+import { projects } from '@/data/projects.js'
+import { resume } from '@/data/resume.js'
+import { useContactForm } from '@/composables/useContactForm.js'
 
-// Toast for the contact form. sendStatus is cleared when it closes so the
+const { form: contactForm, sending, status: sendStatus, submit: submitMessage } = useContactForm()
+
+// Toast for the contact form. The status is cleared when it closes so the
 // same message can show again next time.
 const toastOpen = computed({
   get: () => !!sendStatus.value,
-  set: (open) => { if (!open) sendStatus.value = '' },
+  set: (open) => { if (!open) sendStatus.value = null },
 })
 const toastText = ref('')
 const toastOk = ref(false)
-watch(sendStatus, (msg) => {
-  if (!msg) return // keep the old text while the toast fades out
-  toastText.value = msg
-  toastOk.value = msg === 'Message sent successfully!'
+watch(sendStatus, (result) => {
+  if (!result) return // keep the old text while the toast fades out
+  toastText.value = result.text
+  toastOk.value = result.ok
 })
 
 const loading = ref(true)
 let observer = null
+let resetObserver = null
+let heroObserver = null
 
 /* ---------- Hero VM desktop ---------- */
 
-// The "profile" window opens first, then the "focus.md" editor, then its cursor starts blinking.
-const DESKTOP_STEPS = 2
+// Windows open one by one: "profile", then the "focus.md" editor, then the
+// "goals.md"; once all are open the editor's cursor starts blinking.
+const DESKTOP_STEPS = 3
 const revealed = ref(0)
 const typingDone = ref(false)
 let lineTimer = null
@@ -441,14 +462,14 @@ onMounted(() => {
     await nextTick()
     setupReveal()
     setupToolFit()
-    runTerminal()
+    setupHeroReplay()
 
     // Dev-only preview: open the site with ?toast=ok or ?toast=err to see the
     // toast without sending anything. Stripped from production builds.
     if (import.meta.env.DEV) {
       const preview = new URLSearchParams(window.location.search).get('toast')
-      if (preview === 'ok') sendStatus.value = 'Message sent successfully!'
-      else if (preview === 'err') sendStatus.value = 'Failed to send message. Please try again later.'
+      if (preview === 'ok') sendStatus.value = { ok: true, text: 'Message sent successfully!' }
+      else if (preview === 'err') sendStatus.value = { ok: false, text: 'Failed to send message. Please try again later.' }
     }
   }, 900)
 
@@ -456,6 +477,8 @@ onMounted(() => {
     clearTimeout(timer)
     clearTimeout(lineTimer)
     if (observer) observer.disconnect()
+    if (resetObserver) resetObserver.disconnect()
+    if (heroObserver) heroObserver.disconnect()
     toolObservers.forEach((ro) => ro.disconnect())
     toolObservers = []
   })
@@ -539,6 +562,9 @@ function setupToolFit() {
   })
 }
 
+// Reveal plays every time a block scrolls into view, not just the first time:
+// it is shown once it is a little way into the viewport, and re-armed only once
+// it is completely off screen, so the reset is never visible.
 function setupReveal() {
   const targets = document.querySelectorAll('.reveal')
   if (!('IntersectionObserver' in window)) {
@@ -549,15 +575,52 @@ function setupReveal() {
   observer = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.setAttribute('data-revealed', '')
-          observer.unobserve(entry.target)
-        }
+        if (entry.isIntersecting) entry.target.setAttribute('data-revealed', '')
       })
     },
     { threshold: 0.12, rootMargin: '0px 0px -60px 0px' }
   )
 
-  targets.forEach((el) => observer.observe(el))
+  resetObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) entry.target.removeAttribute('data-revealed')
+    })
+  })
+
+  targets.forEach((el) => {
+    observer.observe(el)
+    resetObserver.observe(el)
+  })
+}
+
+// The hero's VM desktop also replays each time the hero comes back into view.
+function resetDesktop() {
+  clearTimeout(lineTimer)
+  revealed.value = 0
+  typingDone.value = false
+}
+
+function setupHeroReplay() {
+  const hero = document.getElementById('home')
+  if (!hero || !('IntersectionObserver' in window)) {
+    runTerminal()
+    return
+  }
+
+  let playing = false
+  heroObserver = new IntersectionObserver(
+    ([entry]) => {
+      if (entry.intersectionRatio >= 0.3) {
+        if (playing) return
+        playing = true
+        runTerminal()
+      } else if (entry.intersectionRatio === 0) {
+        playing = false
+        resetDesktop()
+      }
+    },
+    { threshold: [0, 0.3] }
+  )
+  heroObserver.observe(hero)
 }
 </script>

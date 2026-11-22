@@ -16,7 +16,7 @@
           :aria-label="item.title"
           :data-tip="item.title"
         >
-          <v-icon :icon="item.icon" :size="20" />
+          <v-icon :icon="item.icon" :size="18" />
         </a>
       </div>
     </div>
@@ -24,6 +24,6 @@
 </template>
 
 <script setup>
-import { footerItems as items } from '@/assets/js/script.js'
+import { footerItems as items } from '@/data/navigation.js'
 const year = new Date().getFullYear()
 </script>

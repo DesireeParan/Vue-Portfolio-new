@@ -1,8 +1,10 @@
 <template>
   <v-app-bar flat class="navbar" height="68">
     <v-toolbar-title class="navbar-title">
-      <v-icon class="mr-2 programmer-icon">mdi-code-tags</v-icon>
-      DESIREE PARAN
+      <a href="#home" class="navbar-brand" aria-label="Desiree Paran — back to top" @click="showMenu = false">
+        <v-icon class="mr-2 programmer-icon">mdi-code-tags</v-icon>
+        DESIREE PARAN
+      </a>
     </v-toolbar-title>
 
     <v-spacer />
@@ -65,7 +67,7 @@
 
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
-import { navItems } from '@/assets/js/script.js'
+import { navItems } from '@/data/navigation.js'
 import { useAppTheme } from '@/composables/useTheme.js'
 import { useActiveSection } from '@/composables/useActiveSection.js'
 

@@ -46,6 +46,7 @@
   --tracking-caps: 0.12em; /* uppercase labels */
   --gutter: 24px;
   --section-y: 48px;
+  --nav-h: 68px;         /* must match <v-app-bar height> in NavBar.vue */
   --maxw: 1180px;
 
   /* Elevation — restrained */
@@ -129,6 +130,18 @@ body {
   max-width: var(--maxw);
   margin: 0 auto;
   padding: 0 var(--gutter);
+}
+
+/* Every section (hero included) fills the viewport below the sticky navbar,
+   with its content centred. Taller content simply grows past the minimum. */
+.section,
+.hero {
+  min-height: calc(100vh - var(--nav-h));
+  min-height: calc(100svh - var(--nav-h));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  scroll-margin-top: var(--nav-h);
 }
 
 .section {
@@ -1003,9 +1016,10 @@ body {
   width: max-content;
   max-width: min(260px, calc(100vw - 64px));
   padding: 10px;
-  background: rgba(8, 16, 30, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
   opacity: 0;
   visibility: hidden;
   transform: translateY(4px);
@@ -1024,7 +1038,7 @@ body {
 
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
   .project-more-pop {
-    background: rgba(8, 16, 30, 0.78);
+    background: color-mix(in srgb, var(--bg) 78%, transparent);
     backdrop-filter: saturate(160%) blur(16px);
     -webkit-backdrop-filter: saturate(160%) blur(16px);
   }
@@ -1034,8 +1048,8 @@ body {
   font-family: var(--font-mono);
   font-size: var(--fs-label);
   letter-spacing: 0.04em;
-  color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: var(--ink-muted);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-pill);
   padding: 3px 10px;
   white-space: nowrap;
@@ -1062,7 +1076,7 @@ body {
 
 @media (prefers-reduced-transparency: reduce) {
   .project-more-pop {
-    background: #0b1626;
+    background: var(--bg);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }

@@ -44,10 +44,10 @@
   --radius-lg: 14px;     /* panels, cards, menus */
   --radius-pill: 999px;  /* every button, tab, badge and search field */
   --tracking-caps: 0.12em; /* uppercase labels */
-  --gutter: 24px;
-  --section-y: 48px;
+  --gutter: 1.5rem;
+  --section-y: 3rem;
   --nav-h: 68px;         /* must match <v-app-bar height> in NavBar.vue */
-  --maxw: 1180px;
+  --maxw: 73.75rem;      /* 1180px at the base size; grows with the root size */
 
   /* Elevation — restrained */
   --shadow-sm: 0 1px 2px rgba(15, 39, 66, 0.05);
@@ -102,6 +102,14 @@ body,
 
 html { scroll-behavior: smooth; }
 
+/* Large screens: scale the whole interface (type, spacing, content width)
+   instead of leaving it small in the middle. 16px up to 1280px wide. */
+@media (min-width: 1281px) {
+  html { font-size: clamp(16px, 1.4vw, 34px); }
+  /* Let the content run nearly edge to edge, leaving only the gutter */
+  :root { --maxw: 100rem; }
+}
+
 body {
   background: var(--bg);
   color: var(--ink);
@@ -142,6 +150,15 @@ body {
   flex-direction: column;
   justify-content: center;
   scroll-margin-top: var(--nav-h);
+}
+
+/* A phone in "desktop site" mode reports a wide but very tall viewport, so
+   100svh would leave each section mostly empty. Wide + portrait = cap it. */
+@media (min-width: 700px) and (orientation: portrait) {
+  .section,
+  .hero {
+    min-height: min(calc(100svh - var(--nav-h)), 720px);
+  }
 }
 
 .section {
@@ -482,7 +499,7 @@ body {
 
 .vm-icon.v-icon {
   color: rgba(255, 255, 255, 0.45) !important;
-  font-size: 16px !important;
+  font-size: var(--fs-icon) !important;
 }
 
 .vm-title .vm-icon.v-icon { color: rgba(255, 255, 255, 0.7) !important; }
@@ -1707,7 +1724,7 @@ body {
 }
 
 .resume-heading {
-  font-size: var(--fs-heading-sm, 1.35rem);
+  font-size: var(--fs-body);
   font-weight: 700;
   line-height: 1.25;
   color: var(--ink);

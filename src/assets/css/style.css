@@ -44,9 +44,22 @@
   --radius-lg: 14px;     /* panels, cards, menus */
   --radius-pill: 999px;  /* every button, tab, badge and search field */
   --tracking-caps: 0.12em; /* uppercase labels */
-  --gutter: 1.5rem;
-  --section-y: 3rem;
+
+  /* Mobile-first: these are the phone values. Wider screens override them in
+     the min-width queries ("Breakpoints" below). */
+  --gutter: 20px;
+  --section-y: 24px;
   --nav-h: 68px;         /* must match <v-app-bar height> in NavBar.vue */
+
+  /* Touch-sized controls by default (44px is the minimum comfortable tap
+     target); a precise pointer gets the denser size. */
+  --ctl-h: 44px;
+  --fs-input: 16px;      /* iOS Safari zooms the page on focus below 16px */
+
+  /* Notch / home-indicator insets (needs viewport-fit=cover in index.html) */
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
   --maxw: 73.75rem;      /* 1180px at the base size; grows with the root size */
 
   /* Elevation — restrained */
@@ -100,17 +113,25 @@ body,
 
 * { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%; /* no font inflation when a phone rotates */
+  text-size-adjust: 100%;
+}
 
-/* Large screens: scale the whole interface (type, spacing, content width)
-   instead of leaving it small in the middle. 16px up to 1280px wide. */
-@media (min-width: 1281px) {
-  html { font-size: clamp(16px, 1.4vw, 34px); }
-  /* Let the content run nearly edge to edge, leaving only the gutter */
-  :root { --maxw: 100rem; }
+/* A precise pointer (mouse, trackpad) gets denser controls */
+@media (hover: hover) and (pointer: fine) {
+  :root {
+    --ctl-h: 36px;
+    --fs-input: var(--fs-body);
+  }
 }
 
 body {
+  /* Nothing may push the page wider than the phone. `clip`, not `hidden`:
+     hidden turns body into a scroll container (Vuetify sets overflow on
+     <html>), which breaks every position: sticky inside it. */
+  overflow-x: clip;
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
@@ -138,7 +159,7 @@ body {
   width: 100%;
   max-width: var(--maxw);
   margin: 0 auto;
-  padding: 0 var(--gutter);
+  padding: 0 max(var(--gutter), var(--safe-l)) 0 max(var(--gutter), var(--safe-r));
 }
 
 /* Every section (hero included) fills the viewport below the sticky navbar,
@@ -170,8 +191,8 @@ body {
 .section-head {
   display: flex;
   align-items: baseline;
-  gap: 16px;
-  margin-bottom: 48px;
+  gap: 12px;
+  margin-bottom: 34px;
 }
 
 .section-index {
@@ -235,7 +256,7 @@ body {
   max-width: var(--maxw);
   margin: 0 auto;
   width: 100%;
-  padding: 0 var(--gutter);
+  padding: 0 max(var(--gutter), var(--safe-r)) 0 max(var(--gutter), var(--safe-l));
 }
 
 .navbar-title {
@@ -308,9 +329,11 @@ body {
   transition: color 0.18s ease;
 }
 
-.navbar-link:hover {
-  color: var(--ink) !important;
-  background: transparent !important;
+@media (hover: hover) {
+  .navbar-link:hover {
+    color: var(--ink) !important;
+    background: transparent !important;
+  }
 }
 
 /* The current section sits in a small glass pill */
@@ -350,9 +373,12 @@ body {
   justify-content: flex-start !important;
   border-radius: var(--radius-sm) !important;
   padding: 0 12px !important;
+  height: 44px !important; /* tap target */
 }
 
-.mobile-menu-link:hover { background: var(--bg-soft) !important; }
+@media (hover: hover) {
+  .mobile-menu-link:hover { background: var(--bg-soft) !important; }
+}
 
 .fade-enter-active, .fade-leave-active { transition: opacity 0.16s ease; }
 .fade-enter-from, .fade-leave-to { opacity: 0; }
@@ -381,28 +407,24 @@ body {
     radial-gradient(ellipse 320px 200px at 28% 34%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 100%);
 }
 
+/* One column on phones: text first, then the VM */
 .hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  gap: 40px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 36px;
   align-items: center;
 }
 
-/* The text only fills part of its column, so on wide screens hand the extra
-   width to the VM instead of leaving a gap between the two. */
-@media (min-width: 1281px) {
-  .hero-grid { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
-}
-
-.hero-eyebrow { margin-bottom: 28px; }
+.hero-eyebrow { margin-bottom: 20px; }
 
 .hero-title {
   font-size: var(--fs-heading);
   line-height: 1.04;
   font-weight: 800;
   letter-spacing: -0.035em;
-  margin: 0 0 28px;
+  margin: 0 0 20px;
   color: var(--ink);
+  overflow-wrap: break-word;
 }
 
 .hero-title .line { display: block; }
@@ -414,14 +436,17 @@ body {
   line-height: 1.75;
   color: var(--ink-muted);
   max-width: 46ch;
-  margin: 0 0 38px;
+  margin: 0 0 28px;
 }
 
+/* Full-width stacked buttons on phones (easy thumb targets) */
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px;
 }
+
+.hero-actions .v-btn { width: 100%; }
 
 /* ---------- Terminal ---------- */
 
@@ -431,7 +456,7 @@ body {
   overflow: hidden;
   box-shadow: var(--shadow-code);
   font-family: var(--font-mono);
-  font-size: var(--fs-body);
+  font-size: var(--fs-label);
   border: 1px solid rgba(255, 255, 255, 0.07);
 }
 
@@ -646,7 +671,12 @@ body {
   background: rgba(255, 255, 255, 0.05);
   opacity: 0;
   transition: opacity 0.35s ease;
+  padding: 5px 8px; /* compact on phones */
 }
+
+/* Phones: drop the taskbar glyphs so the buttons and clock fit one row */
+.vm-task .vm-icon,
+.vm-tray .vm-icon { display: none; }
 
 .vm-task.is-in { opacity: 1; }
 
@@ -663,13 +693,7 @@ body {
 }
 
 .vm-tray { margin-left: auto; display: inline-flex; align-items: center; gap: 10px; padding-right: 6px; }
-.vm-clock { color: rgba(255, 255, 255, 0.75); letter-spacing: 0.04em; }
-
-@media (max-width: 600px) {
-  .vm-task { padding: 5px 8px; }
-  .vm-task .vm-icon { display: none; }
-  .vm-tray .vm-icon { display: none; }
-}
+.vm-clock { color: rgba(255, 255, 255, 0.75); letter-spacing: 0.04em; white-space: nowrap; }
 
 /* Blinking cursor on the final prompt */
 .terminal-cursor {
@@ -715,9 +739,11 @@ body {
   transition: background 0.18s ease, transform 0.18s ease;
 }
 
-.btn-solid.v-btn:hover {
-  background: var(--accent-deep) !important;
-  transform: translateY(-1px);
+@media (hover: hover) {
+  .btn-solid.v-btn:hover {
+    background: var(--accent-deep) !important;
+    transform: translateY(-1px);
+  }
 }
 
 .btn-ghost.v-btn {
@@ -733,10 +759,12 @@ body {
   transition: border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
 }
 
-.btn-ghost.v-btn:hover {
-  border-color: var(--accent) !important;
-  color: var(--accent) !important;
-  transform: translateY(-1px);
+@media (hover: hover) {
+  .btn-ghost.v-btn:hover {
+    border-color: var(--accent) !important;
+    color: var(--accent) !important;
+    transform: translateY(-1px);
+  }
 }
 
 .btn-icon-trail { margin-left: 10px; font-size: var(--fs-body) !important; }
@@ -747,8 +775,8 @@ body {
 
 .project-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 44px 28px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
 }
 
 /* No panel: the screenshot is the card, the text sits on the page */
@@ -777,12 +805,16 @@ body {
   transition: transform 0.6s ease;
 }
 
-.project-card:hover .project-media {
-  border-color: var(--line-strong);
-  box-shadow: var(--shadow-md);
-}
+/* Card hover effects only where a real hover exists — on touch, :hover sticks
+   after a tap and leaves the card looking "pressed". */
+@media (hover: hover) {
+  .project-card:hover .project-media {
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-md);
+  }
 
-.project-card:hover .project-thumb { transform: scale(1.04); }
+  .project-card:hover .project-thumb { transform: scale(1.04); }
+}
 
 /* Live preview of the deployed site, sitting on top of the static thumbnail.
    The frame is rendered at a desktop width and scaled down, so cards show the
@@ -812,8 +844,13 @@ body {
   .project-frame {
     transform: scale(calc(100cqw / 1440));
   }
-  .project-card:hover .project-frame.is-ready {
-    transform: scale(calc(100cqw / 1440 * 1.04));
+}
+
+@media (hover: hover) {
+  @container (min-width: 0px) {
+    .project-card:hover .project-frame.is-ready {
+      transform: scale(calc(100cqw / 1440 * 1.04));
+    }
   }
 }
 
@@ -983,12 +1020,14 @@ body {
 
 .project-pill-arrow { opacity: 0.75; transition: transform 0.2s ease, opacity 0.2s ease; }
 
-.project-card:hover .project-url {
-  background: color-mix(in srgb, var(--accent) 70%, #08101e);
-  border-color: rgba(255, 255, 255, 0.35);
-}
+@media (hover: hover) {
+  .project-card:hover .project-url {
+    background: color-mix(in srgb, var(--accent) 70%, #08101e);
+    border-color: rgba(255, 255, 255, 0.35);
+  }
 
-.project-card:hover .project-pill-arrow { opacity: 1; transform: translate(2px, -2px); }
+  .project-card:hover .project-pill-arrow { opacity: 1; transform: translate(2px, -2px); }
+}
 
 .project-body {
   display: flex;
@@ -1149,7 +1188,20 @@ body {
   outline-offset: 2px;
 }
 
-.project-card:hover .project-link { color: var(--accent); }
+@media (hover: hover) {
+  .project-card:hover .project-link { color: var(--accent); }
+}
+
+/* Touch: the 30px info button and "+N" pill are small, so give each an
+   invisible hit area that reaches ~44px without changing how it looks. */
+.project-pill.project-info::before,
+.project-tool.project-more::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+
+.project-tool.project-more { position: relative; }
 
 /* ============================================================
    Skills
@@ -1165,14 +1217,17 @@ body {
 
 .skill-group:last-child { margin-bottom: 0; }
 
+/* Phones: marker, name and count share the first row (count pinned right);
+   the description drops to its own row underneath. */
 .skill-group-head {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 14px;
-  padding: 20px 26px;
+  column-gap: 12px;
+  row-gap: 8px;
+  padding: 16px 18px;
   background: var(--bg-soft);
   border-bottom: 1px solid var(--line);
-  flex-wrap: wrap;
 }
 
 .skill-group-marker {
@@ -1196,8 +1251,11 @@ body {
   line-height: 1.5;
 }
 
+.skill-group-desc { grid-row: 2; grid-column: 1 / -1; }
+
 .skill-group-count {
-  margin-left: auto;
+  grid-row: 1;
+  grid-column: 3;
   font-family: var(--font-mono);
   font-size: var(--fs-label);
   font-weight: 600;
@@ -1220,7 +1278,7 @@ body {
 /* Pins just below the 68px navbar while the skills list scrolls past */
 .skill-bar {
   position: sticky;
-  top: 68px;
+  top: var(--nav-h);
   z-index: 10;
   display: flex;
   align-items: center;
@@ -1251,12 +1309,13 @@ body {
 
 .skill-bar { gap: 8px; }
 
-/* Every control is 36px tall so the row reads as one balanced line */
+/* Every control shares one height (--ctl-h: 44px touch, 36px mouse) so the
+   row reads as one balanced line */
 .skill-search,
 .skill-btn:not(.is-icon),
 .skill-seg {
   box-sizing: border-box;
-  height: 36px;
+  height: var(--ctl-h);
 }
 
 .skill-seg {
@@ -1266,8 +1325,8 @@ body {
 }
 
 .skill-seg .skill-btn.is-icon {
-  width: 34px;
-  height: 28px;
+  width: calc(var(--ctl-h) - 2px);
+  height: calc(var(--ctl-h) - 8px);
   border-radius: var(--radius-pill);
 }
 
@@ -1295,7 +1354,7 @@ body {
 .skill-divider {
   width: 1px;
   height: 20px;
-  margin: 0 10px;
+  margin: 0 4px;
   background: var(--line-strong);
   flex: 0 0 auto;
 }
@@ -1309,7 +1368,7 @@ body {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 36px;
+  height: var(--ctl-h);
   padding: 0 10px;
   font: inherit;
   font-size: var(--fs-body);
@@ -1319,10 +1378,14 @@ body {
   border-radius: var(--radius-pill);
   cursor: pointer;
   white-space: nowrap;
+  touch-action: manipulation; /* no 300ms tap delay / double-tap zoom */
   transition: background 0.2s ease, color 0.2s ease;
 }
 
-.skill-btn.is-icon { width: 36px; padding: 0; }
+.skill-btn.is-icon { width: var(--ctl-h); padding: 0; }
+
+/* Phones: the toolbar goes icon-only */
+.skill-btn-label { display: none; }
 .skill-btn.is-on { background: var(--bg-soft); }
 .skill-btn.is-active { color: var(--accent); }
 
@@ -1382,15 +1445,19 @@ body {
 /* An open menu replaces its button's tooltip */
 .skill-btn[aria-expanded='true']::after { display: none; }
 
-/* Dropdown menus */
-.skill-menu-wrap { position: relative; }
+/* Dropdown menus. Phones: the wrapper is NOT the positioning context, so the
+   menu anchors to the (sticky) toolbar and spans its full width instead of
+   hanging off a button near the screen edge. */
+.skill-menu-wrap { position: static; }
 
 .skill-menu {
   position: absolute;
-  top: calc(100% + 8px);
+  top: calc(100% + 4px);
   left: 0;
+  right: 0;
   z-index: 20;
-  min-width: 220px;
+  max-height: min(60vh, 360px);
+  overflow-y: auto;
   padding: 6px;
   background: var(--bg);
   border: 1px solid var(--line-strong);
@@ -1430,6 +1497,7 @@ body {
   align-items: center;
   gap: 10px;
   width: 100%;
+  min-height: var(--ctl-h);
   padding: 9px 10px;
   font: inherit;
   font-size: var(--fs-body);
@@ -1495,12 +1563,13 @@ body {
   color: var(--on-accent);
 }
 
-/* Search — a pill that is always visible */
+/* Search — a pill that is always visible. Phones: it takes its own full row. */
 .skill-search {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 36px;
+  flex: 1 1 100%;
+  margin: 0 0 6px;
   padding: 0 14px;
   border-radius: var(--radius-pill);
   cursor: text;
@@ -1515,11 +1584,11 @@ body {
 }
 
 .skill-input {
-  width: 190px;
+  width: 100%;
   height: 100%;
   padding: 0;
   font: inherit;
-  font-size: var(--fs-body);
+  font-size: var(--fs-input);
   color: var(--ink);
   background: transparent;
   border: 0;
@@ -1545,7 +1614,8 @@ body {
   flex-wrap: wrap;
   gap: 2px 18px;
 }
-.skill-explorer.is-list .skill-label { min-width: 150px; }
+/* Phones: the name takes the whole line and the description wraps below it */
+.skill-explorer.is-list .skill-label { min-width: 0; width: 100%; }
 .skill-explorer.is-list .skill-desc { margin-top: 0; }
 
 /* List and table views scroll inside a fixed height; cards flow freely */
@@ -1579,7 +1649,7 @@ body {
 .skill-table { width: 100%; border-collapse: collapse; }
 
 .skill-table th {
-  padding: 12px 22px;
+  padding: 12px 18px;
   font-size: var(--fs-label);
   font-weight: 600;
   letter-spacing: var(--tracking-caps);
@@ -1594,10 +1664,13 @@ body {
 }
 
 .skill-table td {
-  padding: 12px 22px;
+  padding: 12px 18px;
   vertical-align: middle;
   border-bottom: 1px solid var(--line);
 }
+
+/* Phones: the table drops its description column */
+.skill-table .col-desc { display: none; }
 
 .skill-table tbody tr:last-child td { border-bottom: 0; }
 .skill-table .skill-desc { margin-top: 0; }
@@ -1614,18 +1687,18 @@ body {
   .skill-table tbody tr:hover { background: var(--bg-soft); }
 }
 
-/* Columns follow the item count (set in the template) so the last row
-   never leaves empty cells. */
+/* One column on phones, two on tablets, then the per-group column count
+   (--cols, set in the template so the last row never leaves empty cells). */
 .skill-grid {
   display: grid;
-  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .skill-item {
   display: flex;
   align-items: flex-start;
   gap: 13px;
-  padding: 20px 22px;
+  padding: 16px 18px;
   border-right: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   transition: background 0.2s ease, box-shadow 0.2s ease, opacity 0.45s ease, transform 0.45s ease;
@@ -1712,13 +1785,13 @@ body {
   background: var(--bg);
   overflow: hidden;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+  grid-template-columns: minmax(0, 1fr); /* stacked on phones */
 }
 
 .resume-main {
   position: relative;
   z-index: 1;
-  padding: 36px;
+  padding: 24px;
   display: flex;
   flex-direction: column;
 }
@@ -1786,10 +1859,12 @@ body {
   margin-top: auto;
 }
 
+.resume-actions .v-btn { width: 100%; }
+
 .resume-aside {
   background: var(--bg-soft);
-  border-left: 1px solid var(--line);
-  padding: 36px;
+  border-top: 1px solid var(--line); /* below the main block on phones */
+  padding: 24px;
 }
 
 .resume-aside-title {
@@ -1882,13 +1957,15 @@ body {
   background: transparent !important;
   box-shadow: none !important;
   border-radius: var(--radius-pill) !important;
-  margin-left: 6px;
+  margin-left: 0; /* tight on phones: brand, toggle and burger share ~320px */
   transition: color 0.2s ease, background 0.2s ease;
 }
 
-.theme-toggle.v-btn:hover {
-  color: var(--accent) !important;
-  background: var(--bg-soft) !important;
+@media (hover: hover) {
+  .theme-toggle.v-btn:hover {
+    color: var(--accent) !important;
+    background: var(--bg-soft) !important;
+  }
 }
 
 /* ============================================================
@@ -1897,13 +1974,14 @@ body {
 
 .contact-grid {
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  gap: 64px;
+  grid-template-columns: minmax(0, 1fr); /* stacked on phones */
+  gap: 40px;
   align-items: start;
 }
 
-/* The text column is shorter than the form, so centre it beside the form */
-.contact-aside { align-self: center; }
+/* On wide screens the text column is shorter than the form, so it is
+   centred beside it (see the 961px+ rules) */
+.contact-aside { align-self: start; }
 
 .contact-aside-title {
   font-size: var(--fs-heading);
@@ -1927,7 +2005,7 @@ body {
   border: 1px solid var(--line) !important;
   border-radius: var(--radius-lg) !important;
   box-shadow: none !important;
-  padding: 30px;
+  padding: 20px;
 }
 
 .contact-form .v-field {
@@ -1955,7 +2033,7 @@ body {
   color: var(--ink-faint);
   opacity: 1;
 }
-.contact-form .v-field__input { color: var(--ink) !important; font-size: var(--fs-body); }
+.contact-form .v-field__input { color: var(--ink) !important; font-size: var(--fs-input); }
 
 /* Toast — follows the active theme through the shared custom properties */
 .toast.v-snackbar .v-snackbar__wrapper {
@@ -1988,23 +2066,26 @@ body {
   padding: 0;
   height: auto !important;
   min-height: 0;
+  margin-top: 24px; /* space between the last section and the footer line */
 }
 
 .footer-inner {
   width: 100%;
   max-width: var(--maxw);
   margin: 0 auto;
-  padding: 28px var(--gutter);
+  padding: 24px max(var(--gutter), var(--safe-r)) calc(24px + var(--safe-b)) max(var(--gutter), var(--safe-l));
+  /* Phones: stacked and centered, text above the icons */
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  flex-wrap: wrap;
+  gap: 12px;
 }
 
 .footer-text {
   color: var(--ink-muted);
   font-size: var(--fs-body);
+  /* Centers the wrapped lines too, not just the block */
+  text-align: center;
 }
 
 .footer-socials { display: flex; gap: 8px; }
@@ -2014,12 +2095,14 @@ body {
   color: var(--ink-faint);
   text-decoration: none;
   display: inline-flex;
-  padding: 7px;
+  padding: 11px; /* ~44px tap target around the glyph */
   border-radius: var(--radius-pill);
   transition: color 0.18s ease, background 0.18s ease;
 }
 
-.social-link:hover { color: var(--accent); background: var(--bg-soft); }
+@media (hover: hover) {
+  .social-link:hover { color: var(--accent); background: var(--bg-soft); }
+}
 
 /* Same tooltip as the skills toolbar, opening upward because the footer sits
    at the bottom of the page. */
@@ -2191,65 +2274,117 @@ body {
 }
 
 /* ============================================================
-   Responsive
+   Breakpoints — mobile-first
+   Everything above is the phone layout. Each query below only
+   ADDS what changes once there is more room, and never undoes
+   a phone style with a max-width.
+
+     601px   large phones in landscape, tablets
+     961px   laptops / desktops  (nav links replace the burger)
+     1281px  large screens (the whole interface scales up)
    ============================================================ */
 
-@media (max-width: 960px) {
-  :root { --section-y: 32px; }
+@media (min-width: 601px) {
+  :root { --gutter: 1.5rem; --section-y: 32px; }
 
-  .hero-grid { grid-template-columns: 1fr; gap: 44px; }
-  .contact-grid { grid-template-columns: 1fr; gap: 40px; }
+  .section-head { gap: 16px; margin-bottom: 48px; }
+
+  /* Hero */
+  .hero-grid { gap: 44px; }
+  .hero-eyebrow { margin-bottom: 28px; }
+  .hero-title { margin-bottom: 28px; }
+  .hero-copy { margin-bottom: 38px; }
+  .hero-actions { gap: 12px; }
+  .hero-actions .v-btn { width: auto; }
+  .terminal { font-size: var(--fs-body); }
+  .vm-task { padding: 5px 10px; }
+  .vm-task .vm-icon,
+  .vm-tray .vm-icon { display: inline-flex; }
+
+  /* Projects */
+  .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 28px; }
+
+  /* Skills toolbar: labels return, search sits inline with the other controls */
+  .skill-btn-label { display: inline; }
+  .skill-divider { margin: 0 10px; }
+  .skill-search { flex: 0 1 auto; margin: 0; }
+  .skill-input { width: 190px; }
+
+  /* Skills menus become dropdowns under their own button */
+  .skill-menu-wrap { position: relative; }
+  .skill-menu {
+    top: calc(100% + 8px);
+    right: auto;
+    min-width: 220px;
+    max-height: none;
+    overflow: visible;
+  }
+
+  /* Skills views */
+  .skill-table .col-desc { display: table-cell; }
+  .skill-table th, .skill-table td { padding: 12px 22px; }
+  .skill-explorer.is-list .skill-label { min-width: 150px; width: auto; }
+
+  .skill-group-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 20px 26px;
+  }
+  .skill-group-count { grid-row: auto; grid-column: auto; margin-left: auto; }
+  .skill-group-desc { grid-row: auto; grid-column: auto; }
 
   .skill-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .skill-grid > .skill-item:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .skill-item { padding: 20px 22px; }
 
-  .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Résumé */
+  .resume-main, .resume-aside { padding: 36px; }
+  .resume-actions .v-btn { width: auto; }
 
-  .resume-card { grid-template-columns: 1fr; }
-  .resume-aside {
-    border-left: 0;
-    border-top: 1px solid var(--line);
+  /* Contact */
+  .contact-form-card.v-card { padding: 30px; }
+
+  /* Footer: one row, text left and icons right */
+  .custom-footer.v-footer { margin-top: 0; }
+  .footer-inner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 18px;
   }
+  .footer-text { text-align: left; }
+  .social-link { padding: 7px; }
+
+  /* Theme toggle gets its breathing room back */
+  .theme-toggle.v-btn { margin-left: 6px; }
 }
 
-@media (max-width: 600px) {
-  :root { --gutter: 20px; --section-y: 24px; }
+@media (min-width: 961px) {
+  :root { --section-y: 3rem; }
 
-  .hero-grid { gap: 36px; }
-  .hero-eyebrow { margin-bottom: 20px; }
-  .hero-title { font-size: var(--fs-heading); margin-bottom: 20px; }
-  .hero-copy { margin-bottom: 28px; }
-  .hero-actions { gap: 10px; }
-  .hero-actions .v-btn { width: 100%; }
-  .project-grid { grid-template-columns: 1fr; gap: 20px; }
-  .skill-grid { grid-template-columns: 1fr; }
-  /* Toolbar goes icon-only; the table drops its description column */
-  .skill-btn-label { display: none; }
-  .skill-divider { margin: 0 4px; }
-  .skill-search { flex: 1 1 100%; margin: 0 0 6px; }
-  .skill-input { width: 100%; }
-  .skill-table .col-desc { display: none; }
-  .skill-table th, .skill-table td { padding: 12px 18px; }
-  .skill-explorer.is-list .skill-label { min-width: 0; width: 100%; }
-  .skill-group-head { padding: 16px 18px; }
-  /* Marker, name and count share the first row (count pinned right);
-     the description drops to its own row underneath. */
-  .skill-group-head {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    column-gap: 12px;
-    row-gap: 8px;
-  }
-  .skill-group-count { grid-row: 1; grid-column: 3; margin-left: 0; }
-  .skill-group-desc { grid-row: 2; grid-column: 1 / -1; }
-  .skill-item { padding: 16px 18px; }
-  .resume-main, .resume-aside { padding: 24px; }
-  .resume-actions .v-btn { width: 100%; }
-  .contact-form-card.v-card { padding: 20px; }
-  .terminal { font-size: var(--fs-label); }
-  .footer-inner { flex-direction: column; align-items: flex-start; gap: 12px; }
-  .footer-socials { align-self: center; }
-  /* Space between the last section and the footer line */
-  .custom-footer.v-footer { margin-top: 24px; }
-  .section-head { gap: 12px; margin-bottom: 34px; }
+  .hero-grid { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 40px; }
+
+  .project-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+  .skill-grid { grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); }
+  .skill-grid > .skill-item:last-child:nth-child(odd) { grid-column: auto; }
+
+  .resume-card { grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr); }
+  .resume-aside { border-top: 0; border-left: 1px solid var(--line); }
+
+  .contact-grid { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 64px; }
+  .contact-aside { align-self: center; }
+}
+
+/* Large screens: scale the whole interface (type, spacing, content width)
+   instead of leaving it small in the middle. 16px up to 1280px wide. */
+@media (min-width: 1281px) {
+  html { font-size: clamp(16px, 1.4vw, 34px); }
+  /* Let the content run nearly edge to edge, leaving only the gutter */
+  :root { --maxw: 100rem; }
+
+  /* The text only fills part of its column, so hand the extra width to the VM */
+  .hero-grid { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
 }

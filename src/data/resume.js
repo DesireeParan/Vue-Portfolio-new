@@ -1,11 +1,14 @@
 /**
  * Résumé card content.
- * To enable the download buttons, drop the PDF at public/resume.pdf
- * (it is served from `file`).
  */
+const FILE_URL =
+  'https://gv4gw7lnsrfqrrfh.public.blob.vercel-storage.com/resume/Maria%20Desiree%20Paran%20-%20CV%20%281%29.pdf'
+
 export const resume = {
-  file: '/resume.pdf',
-  downloadName: 'Maria-Desiree-Paran-Resume.pdf',
+  // Opens in the browser ("Open in new tab")
+  file: FILE_URL,
+  // Forces a download. The HTML `download` attribute is ignored for files on
+  downloadUrl: `${FILE_URL}?download=1`,
   updated: 'November 2026',
   includes: ['Experience', 'Education', 'Skills', 'Projects'],
   highlights: [

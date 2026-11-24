@@ -32,8 +32,7 @@
                 <v-icon class="btn-icon-trail">mdi-arrow-down</v-icon>
               </v-btn>
               <v-btn
-                :href="resume.file"
-                :download="resume.downloadName"
+                :href="resume.downloadUrl"
                 class="btn-ghost"
                 elevation="0"
               >
@@ -289,8 +288,7 @@
 
             <div class="resume-actions">
               <v-btn
-                :href="resume.file"
-                :download="resume.downloadName"
+                :href="resume.downloadUrl"
                 class="btn-solid"
                 elevation="0"
               >
@@ -566,6 +564,11 @@ function setupPreviews() {
   // extra apps would be rude — keep the static images.
   const conn = navigator.connection
   if (conn?.saveData || /2g/.test(conn?.effectiveType || '')) return
+
+  // Phones: each preview is a full desktop-width page (1440px) rendered and
+  // then scaled down to ~350px, which is heavy on a phone's CPU, memory and
+  // data plan for a thumbnail. Keep the static screenshots there.
+  if (window.matchMedia && !window.matchMedia('(min-width: 601px)').matches) return
 
   const cards = Array.from(document.querySelectorAll('.project-media'))
   if (!cards.length) return

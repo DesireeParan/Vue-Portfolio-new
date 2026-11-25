@@ -1,6 +1,7 @@
 import imageGather from '@/assets/images/image7.png'
 import imagePR from '@/assets/images/image3.png'
 import imageNote from '@/assets/images/image5.png'
+import imageShop from '@/assets/images/image8.png'
 
 /**
  * Selected work. Use link: '#' for a private project with no public URL.
@@ -37,5 +38,14 @@ export const projects = [
     image: imageNote,
     role: 'Frontend',
     tools: ['HTML', 'CSS', 'JQuery'],
+  },
+  {
+    title: 'VERRA — Online Skincare Shop',
+    description: 'A WordPress online store for skincare products, built with WooCommerce and Unsplash imagery.',
+    link: 'https://dexydev.gt.tc/shop/',
+    live: null, // host's cookie check blocks embedding in an iframe; use the screenshot
+    image: imageShop,
+    role: 'Full Stack',
+    tools: ['WordPress', 'WooCommerce', 'PHP', 'Unsplash'],
   },
 ]

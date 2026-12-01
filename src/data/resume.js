@@ -1,14 +1,16 @@
 /**
  * Résumé card content.
+ *
+ * The file served here is a REDACTED copy (no phone number or home address).
+ * The full version is sent on request — see useResumeRequest.js.
+ * Hosted on Vercel Blob (resume/ folder).
  */
 const FILE_URL =
-  'https://gv4gw7lnsrfqrrfh.public.blob.vercel-storage.com/resume/Maria%20Desiree%20Paran%20-%20CV%20%281%29.pdf'
+  'https://gv4gw7lnsrfqrrfh.public.blob.vercel-storage.com/resume/Maria-Desiree-Paran%20-%20CV%20-%20public.pdf'
 
 export const resume = {
-  // Opens in the browser ("Open in new tab")
+  // Redacted copy, opens in the browser
   file: FILE_URL,
-  // Forces a download. The HTML `download` attribute is ignored for files on
-  downloadUrl: `${FILE_URL}?download=1`,
   updated: 'November 2026',
   includes: ['Experience', 'Education', 'Skills', 'Projects'],
   highlights: [

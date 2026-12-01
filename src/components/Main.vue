@@ -32,12 +32,14 @@
                 <v-icon class="btn-icon-trail">mdi-arrow-down</v-icon>
               </v-btn>
               <v-btn
-                :href="resume.downloadUrl"
+                :href="resume.file"
+                target="_blank"
+                rel="noopener noreferrer"
                 class="btn-ghost"
                 elevation="0"
               >
-                Download résumé
-                <v-icon class="btn-icon-trail">mdi-tray-arrow-down</v-icon>
+                View résumé
+                <v-icon class="btn-icon-trail">mdi-open-in-new</v-icon>
               </v-btn>
             </div>
 
@@ -278,8 +280,9 @@
 
             <h3 class="resume-heading">Everything in one page</h3>
             <p class="resume-copy">
-              Download a copy to read offline, or open it in a new tab to skim first.
-              Happy to send a tailored version if you're hiring for something specific.
+              This is the public preview. A fuller, up-to-date version — with my
+              contact details — is available on request, and I'm happy to tailor it
+              to the role you're hiring for.
             </p>
 
             <ul class="resume-includes" aria-label="What's inside">
@@ -288,22 +291,22 @@
 
             <div class="resume-actions">
               <v-btn
-                :href="resume.downloadUrl"
-                class="btn-solid"
-                elevation="0"
-              >
-                Download résumé
-                <v-icon class="btn-icon-trail">mdi-tray-arrow-down</v-icon>
-              </v-btn>
-              <v-btn
                 :href="resume.file"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="btn-ghost"
+                class="btn-solid"
                 elevation="0"
               >
-                Open in new tab
+                View résumé
                 <v-icon class="btn-icon-trail">mdi-open-in-new</v-icon>
+              </v-btn>
+              <v-btn
+                class="btn-ghost"
+                elevation="0"
+                @click="request.open.value = true"
+              >
+                Request full version
+                <v-icon class="btn-icon-trail">mdi-email-fast-outline</v-icon>
               </v-btn>
             </div>
           </div>
@@ -332,6 +335,64 @@
             </div>
           </aside>
         </div>
+
+        <v-dialog v-model="request.open.value" max-width="440">
+          <v-card class="contact-form-card request-dialog">
+            <v-btn
+              icon="mdi-close"
+              variant="text"
+              size="small"
+              class="request-close"
+              aria-label="Close"
+              @click="request.open.value = false"
+            />
+            <h3 class="request-title">Request the full résumé</h3>
+            <p class="request-copy">
+              Leave your details and I'll email you the fuller, up-to-date version.
+            </p>
+            <v-form class="contact-form" @submit.prevent="request.submit">
+              <div class="form-field">
+                <label class="form-label" for="request-name">Name<span class="form-required" aria-hidden="true"> *</span></label>
+                <v-text-field id="request-name" v-model="request.form.value.name" placeholder="Jane Doe" autocomplete="name" hide-details />
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="request-email">Email<span class="form-required" aria-hidden="true"> *</span></label>
+                <v-text-field id="request-email" v-model="request.form.value.email" placeholder="jane@company.com" type="email" autocomplete="email" hide-details />
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="request-company">Company or role<span class="form-required" aria-hidden="true"> *</span></label>
+                <v-text-field id="request-company" v-model="request.form.value.company" placeholder="Acme · Frontend Engineer" autocomplete="organization" hide-details />
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="request-note">Your request <span class="form-optional">(optional)</span></label>
+                <v-textarea id="request-note" v-model="request.form.value.note" placeholder="e.g. the role you're hiring for, or anything you'd like included" rows="3" :maxlength="request.NOTE_MAX" hide-details />
+                <div class="form-counter" aria-hidden="true">
+                  {{ request.form.value.note.length }}/{{ request.NOTE_MAX }}
+                </div>
+              </div>
+              <!-- Honeypot: invisible to people, bots fill it in -->
+              <input
+                v-model="request.form.value.website"
+                type="text"
+                name="website"
+                class="hp-field"
+                tabindex="-1"
+                autocomplete="off"
+                aria-hidden="true"
+              />
+              <v-btn
+                :loading="request.sending.value"
+                :disabled="!request.canSubmit.value"
+                type="submit"
+                class="btn-solid"
+                elevation="0"
+                block
+              >
+                Send request
+              </v-btn>
+            </v-form>
+          </v-card>
+        </v-dialog>
       </section>
 
       <!-- ============ CONTACT ============ -->
@@ -355,13 +416,26 @@
 
           <v-card class="contact-form-card reveal" :style="{ '--i': 1 }">
             <v-form class="contact-form" @submit.prevent="submitMessage">
-              <v-text-field v-model="contactForm.subject" placeholder="Subject" aria-label="Subject" class="mb-3" />
-              <v-text-field v-model="contactForm.name" placeholder="Your name" aria-label="Your name" class="mb-3" />
-              <v-text-field v-model="contactForm.email" placeholder="Your email" aria-label="Your email" type="email" class="mb-3" />
-              <v-textarea v-model="contactForm.message" placeholder="Your message" aria-label="Your message" rows="5" class="mb-3" />
+              <div class="form-field">
+                <label class="form-label" for="contact-subject">Subject<span class="form-required" aria-hidden="true"> *</span></label>
+                <v-text-field id="contact-subject" v-model="contactForm.subject" placeholder="What's this about?" hide-details />
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="contact-name">Name<span class="form-required" aria-hidden="true"> *</span></label>
+                <v-text-field id="contact-name" v-model="contactForm.name" placeholder="Jane Doe" autocomplete="name" hide-details />
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="contact-email">Email<span class="form-required" aria-hidden="true"> *</span></label>
+                <v-text-field id="contact-email" v-model="contactForm.email" placeholder="jane@company.com" type="email" autocomplete="email" hide-details />
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="contact-message">Message<span class="form-required" aria-hidden="true"> *</span></label>
+                <v-textarea id="contact-message" v-model="contactForm.message" placeholder="Tell me about the role or project" rows="5" hide-details />
+              </div>
 
               <v-btn
                 :loading="sending"
+                :disabled="!canSubmitContact"
                 type="submit"
                 class="btn-solid"
                 elevation="0"
@@ -374,16 +448,22 @@
 
           <v-snackbar
             v-model="toastOpen"
-            :timeout="30000"
-            location="bottom"
+            :timeout="6000"
+            location="top end"
+            transition="slide-x-reverse-transition"
             class="toast"
             :class="toastOk ? 'is-ok' : 'is-err'"
-            role="status"
+            :role="toastOk ? 'status' : 'alert'"
           >
-            <v-icon class="toast-icon">
-              {{ toastOk ? 'mdi-check-circle-outline' : 'mdi-alert-circle-outline' }}
-            </v-icon>
-            {{ toastText }}
+            <span class="toast-badge">
+              <v-icon class="toast-icon">
+                {{ toastOk ? 'mdi-check' : 'mdi-alert-outline' }}
+              </v-icon>
+            </span>
+            <div class="toast-body">
+              <div class="toast-title">{{ toastOk ? 'Success' : 'Something went wrong' }}</div>
+              <div class="toast-text">{{ toastText }}</div>
+            </div>
             <template #actions>
               <v-btn
                 icon="mdi-close"
@@ -406,18 +486,29 @@ import SkillsExplorer from './SkillsExplorer.vue'
 import { projects } from '@/data/projects.js'
 import { resume } from '@/data/resume.js'
 import { useContactForm } from '@/composables/useContactForm.js'
+import { useResumeRequest } from '@/composables/useResumeRequest.js'
 
-const { form: contactForm, sending, status: sendStatus, submit: submitMessage } = useContactForm()
+const {
+  form: contactForm,
+  sending,
+  status: sendStatus,
+  canSubmit: canSubmitContact,
+  submit: submitMessage,
+} = useContactForm()
+const request = useResumeRequest()
 
-// Toast for the contact form. The status is cleared when it closes so the
-// same message can show again next time.
+// One toast shared by the contact form and the résumé request. The statuses
+// are cleared when it closes so the same message can show again next time.
 const toastOpen = computed({
-  get: () => !!sendStatus.value,
-  set: (open) => { if (!open) sendStatus.value = null },
+  get: () => !!sendStatus.value || !!request.status.value,
+  set: (open) => {
+    if (!open) { sendStatus.value = null; request.status.value = null }
+  },
 })
 const toastText = ref('')
 const toastOk = ref(false)
-watch(sendStatus, (result) => {
+watch([sendStatus, request.status], ([contact, resumeReq]) => {
+  const result = resumeReq || contact
   if (!result) return // keep the old text while the toast fades out
   toastText.value = result.text
   toastOk.value = result.ok

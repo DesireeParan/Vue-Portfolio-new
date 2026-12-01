@@ -2035,24 +2035,64 @@ body {
 }
 .contact-form .v-field__input { color: var(--ink) !important; font-size: var(--fs-input); }
 
+/* Résumé request dialog (reuses the contact form card + field styles) */
+.request-dialog.v-card { padding: 24px; }
+.request-title { margin: 0 0 6px; font-size: var(--fs-lg, 1.25rem); color: var(--ink); }
+.request-copy { margin: 0 0 18px; color: var(--ink-muted); font-size: var(--fs-body); line-height: 1.6; }
+.form-field { margin-bottom: 16px; }
+.form-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--ink);
+  font-size: var(--fs-body);
+  font-weight: 500;
+}
+.form-required { color: var(--err); }
+.form-counter { margin-top: 4px; text-align: right; font-size: var(--fs-label); color: var(--ink-faint); }
+.form-optional { color: var(--ink-faint); font-weight: 400; }
+.request-close.v-btn { position: absolute; top: 12px; right: 12px; color: var(--ink-muted) !important; }
+.request-close.v-btn:hover { color: var(--ink) !important; }
+.request-title { padding-right: 36px; } /* keep the heading clear of the close button */
+.contact-form .btn-solid.v-btn--disabled { opacity: 0.45; }
+.hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+
 /* Toast — follows the active theme through the shared custom properties */
 .toast.v-snackbar .v-snackbar__wrapper {
   background: var(--bg-soft) !important;
   color: var(--ink) !important;
   border: 1px solid var(--line-strong);
-  border-left: 3px solid var(--ok);
   border-radius: var(--radius-lg) !important;
   box-shadow: var(--shadow-md) !important;
   font-size: var(--fs-body);
+  min-width: 0 !important;
+  width: min(380px, calc(100vw - 32px));
 }
 
-.toast.v-snackbar.is-err .v-snackbar__wrapper { border-left-color: var(--err); }
+/* Pinned to the top-right corner, with breathing room from the edges */
+.toast.v-snackbar { padding: 16px; }
 
-.toast .v-snackbar__content { display: flex; align-items: center; gap: 10px; }
+.toast .v-snackbar__content { display: flex; align-items: flex-start; gap: 12px; padding: 14px 8px 14px 14px; }
+
+/* Round status badge: tinted background, solid icon */
+.toast .toast-badge {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ok) 16%, transparent);
+}
+.toast.is-err .toast-badge { background: color-mix(in srgb, var(--err) 16%, transparent); }
 
 .toast .toast-icon.v-icon { color: var(--ok) !important; font-size: var(--fs-icon) !important; }
 .toast.is-err .toast-icon.v-icon { color: var(--err) !important; }
 
+.toast .toast-body { min-width: 0; padding-top: 1px; }
+.toast .toast-title { font-size: var(--fs-body); font-weight: 600; color: var(--ink); line-height: 1.3; letter-spacing: 0; }
+.toast .toast-text { margin-top: 2px; font-size: var(--fs-body); color: var(--ink-muted); line-height: 1.45; letter-spacing: 0; }
+
+.toast .v-snackbar__actions { align-self: flex-start; margin: 6px 6px 0 0; }
 .toast .v-btn { color: var(--ink-muted) !important; }
 
 /* ============================================================

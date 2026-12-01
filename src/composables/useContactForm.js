@@ -3,17 +3,17 @@
  *
  * `status` is null when idle, otherwise { ok, text } for the toast.
  */
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import emailjs from '@emailjs/browser'
 
 // EmailJS identifiers (emailjs.com). The public key is safe to ship in browser code.
-const EMAILJS = {
+export const EMAILJS = {
   serviceId: 'service_i0u1q5c',
   templateId: 'template_xfpxatb',
   publicKey: 'bdkIYKUmFIsO2igyS',
 }
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+export const EMAIL_PATTERN =/^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 const emptyForm = () => ({ subject: '', name: '', email: '', message: '' })
 
@@ -24,9 +24,12 @@ export function useContactForm() {
 
   const fail = (text) => { status.value = { ok: false, text } }
 
+  // The send button stays disabled until every field has an entry.
+  const canSubmit = computed(() => Object.values(form.value).every((v) => v.trim()))
+
   async function submit() {
     const { subject, name, email, message } = form.value
-    if (!subject || !name || !email || !message) return fail('Please fill in all fields.')
+    if (!canSubmit.value) return fail('Please fill in all fields.')
     if (!EMAIL_PATTERN.test(email)) return fail('Please enter a valid email address.')
 
     sending.value = true
@@ -47,5 +50,5 @@ export function useContactForm() {
     }
   }
 
-  return { form, sending, status, submit }
+  return { form, sending, status, canSubmit, submit }
 }

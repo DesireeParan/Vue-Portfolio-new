@@ -21,9 +21,8 @@
             </h1>
 
             <p class="hero-copy">
-              I build the websites and web apps that businesses run on — the
-              parts customers use, and the systems behind them. I care about
-              making complicated things feel simple.
+              I build the web apps businesses run on — the parts customers
+              use, and the systems behind them.
             </p>
 
             <div class="hero-actions">
@@ -139,8 +138,8 @@
           <div>
             <h2 class="section-title">Selected Work</h2>
             <p class="section-note">
-              Projects I've built on my own time — what each one does, and the
-              thinking behind how it was put together.
+              Built on my own time. What each one does, and how it was put
+              together.
             </p>
           </div>
         </div>
@@ -181,21 +180,6 @@
               />
               <span class="project-pill project-badge">{{ project.role }}</span>
 
-              <div class="project-info-wrap" :class="{ 'is-open': openInfo === i }">
-                <button
-                  type="button"
-                  class="project-pill project-info"
-                  :aria-label="`About ${project.title}`"
-                  :aria-expanded="openInfo === i"
-                  :aria-controls="`project-info-${i}`"
-                  @click="toggleInfo(i)"
-                >
-                  <v-icon icon="mdi-information-outline" class="project-pill-icon" />
-                </button>
-                <div :id="`project-info-${i}`" class="project-pop" role="tooltip">
-                  {{ project.description }}
-                </div>
-              </div>
               <span class="project-pill project-url">
                 <v-icon
                   :icon="project.link && project.link !== '#' ? 'mdi-link-variant' : 'mdi-lock-outline'"
@@ -204,6 +188,41 @@
                 <span class="project-host">{{ hostOf(project.link) || 'private project' }}</span>
                 <v-icon icon="mdi-arrow-top-right" class="project-pill-icon project-pill-arrow" />
               </span>
+            </div>
+
+            <!--
+              Deliberately a sibling of .project-media, not a child of it.
+              The media box transforms on hover and press, which makes it a
+              stacking context: anything inside it is trapped below the
+              card-wide link overlay, so clicking info would open the project
+              site instead of this panel. Out here the button sits above that
+              overlay, and the panel escapes the media box's overflow clip.
+            -->
+            <div class="project-info-wrap" :class="{ 'is-open': openInfo === i }">
+              <button
+                type="button"
+                class="project-pill project-info"
+                :aria-label="`About ${project.title}`"
+                :aria-expanded="openInfo === i"
+                :aria-controls="`project-info-${i}`"
+                @click="toggleInfo(i)"
+              >
+                <v-icon icon="mdi-information-outline" class="project-pill-icon" />
+              </button>
+              <div :id="`project-info-${i}`" class="project-pop" role="tooltip">
+                <p class="project-pop-head">
+                  <span class="project-pop-name">{{ project.headline || project.title }}</span>
+                  <span v-if="project.year" class="project-pop-year">{{ project.year }}</span>
+                </p>
+                <ul v-if="project.details?.length" class="project-pop-list">
+                  <li
+                    v-for="(detail, d) in project.details"
+                    :key="d"
+                    class="project-pop-item"
+                  >{{ detail }}</li>
+                </ul>
+                <p v-else class="project-pop-item">{{ project.description }}</p>
+              </div>
             </div>
 
             <div class="project-body">
@@ -248,7 +267,7 @@
           <div>
             <h2 class="section-title">Skills</h2>
             <p class="section-note">
-              The tools I work with, grouped by what they're used for.
+              Grouped by what they're used for.
             </p>
           </div>
         </div>
@@ -263,8 +282,7 @@
           <div>
             <h2 class="section-title">Résumé</h2>
             <p class="section-note">
-              The full picture — experience, education and the details that don't
-              fit on a project card.
+              Experience, education, and the details a project card can't hold.
             </p>
           </div>
         </div>
@@ -280,9 +298,8 @@
 
             <h3 class="resume-heading">Everything in one page</h3>
             <p class="resume-copy">
-              This is the public preview. A fuller, up-to-date version — with my
-              contact details — is available on request, and I'm happy to tailor it
-              to the role you're hiring for.
+              This is the public preview. The full version, with my contact
+              details, is yours on request — tailored to the role if you'd like.
             </p>
 
             <ul class="resume-includes" aria-label="What's inside">
@@ -348,7 +365,7 @@
             />
             <h3 class="request-title">Request the full résumé</h3>
             <p class="request-copy">
-              Leave your details and I'll email you the fuller, up-to-date version.
+              Leave your details and I'll email it over.
             </p>
             <v-form class="contact-form" @submit.prevent="request.submit">
               <div class="form-field">
@@ -408,8 +425,8 @@
           <div class="contact-aside reveal" :style="{ '--i': 0 }">
             <h3 class="contact-aside-title">Let's build something worth using.</h3>
             <p class="contact-aside-copy">
-              Open to roles, freelance work, and good conversations about
-              software engineering. I usually reply within a day or two.
+              Open to roles and freelance work. I usually reply within a day
+              or two.
             </p>
 
           </div>
@@ -595,7 +612,8 @@ onMounted(() => {
   })
 })
 
-// Project info popover: opens on hover (mouse) or click/tap (touch, keyboard).
+// Project info popover: click/tap the info icon to show it, click again to
+// hide. Also dismissed by clicking outside the panel or pressing Escape.
 const openMore = ref(null)
 const moreTools = ref({}) // project index -> names of the tools that didn't fit the row
 const toggleMore = (i) => { openMore.value = openMore.value === i ? null : i }

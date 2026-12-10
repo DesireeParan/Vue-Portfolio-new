@@ -4,26 +4,30 @@
    ============================================================ */
 
 :root {
+  /* All colour is OKLCH: lightness is perceptual, so a tint or shade keeps
+     its hue, and mixes between two tokens stay even rather than muddying
+     through sRGB's dead zone. L% C H. */
+
   /* Surfaces */
-  --bg: #ffffff;
-  --bg-soft: #f7f9fc;
-  --bg-code: #10243d;
+  --bg: oklch(100% 0 254);
+  --bg-soft: oklch(98.1% 0.005 258.3);
+  --bg-code: oklch(25.8% 0.054 255);
 
   /* Ink */
-  --ink: #0f2742;
-  --ink-muted: #51657d;
-  --ink-faint: #8798ac;
-  --ink-invert: #ffffff;
+  --ink: oklch(26.9% 0.059 253.1);
+  --ink-muted: oklch(50% 0.046 253.3);
+  --ink-faint: oklch(67.3% 0.035 252.6);
+  --ink-invert: oklch(100% 0 254);
 
   /* Accent. --on-accent is the text colour that sits on it. */
-  --accent: #1976d2;
-  --accent-deep: #1557a0;
-  --accent-soft: #e8f1fb;
-  --on-accent: #ffffff;
+  --accent: oklch(56.5% 0.163 253.3);
+  --accent-deep: oklch(45.9% 0.134 254.7);
+  --accent-soft: oklch(95.4% 0.017 250.8);
+  --on-accent: oklch(100% 0 254);
 
   /* Lines */
-  --line: #e4eaf2;
-  --line-strong: #d2dce8;
+  --line: oklch(93.5% 0.013 255.5);
+  --line-strong: oklch(89% 0.02 252.9);
 
   /* Type — exactly two families */
   --font-sans: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -63,40 +67,70 @@
   --maxw: 73.75rem;      /* 1180px at the base size; grows with the root size */
 
   /* Elevation — restrained */
-  --shadow-sm: 0 1px 2px rgba(15, 39, 66, 0.05);
-  --shadow-md: 0 6px 24px rgba(15, 39, 66, 0.07);
-  --shadow-code: 0 18px 50px rgba(15, 39, 66, 0.16);
+  --shadow-sm: 0 1px 2px oklch(26.9% 0.059 253.1 / 0.05);
+  --shadow-md: 0 6px 24px oklch(26.9% 0.059 253.1 / 0.07);
+  --shadow-code: 0 18px 50px oklch(26.9% 0.059 253.1 / 0.16);
 
   /* Status */
-  --ok: #1e7f4f;
-  --err: #c0392b;
+  --ok: oklch(53% 0.116 156.4);
+  --err: oklch(54.3% 0.174 29.7);
+
+  /* Signal green used inside the dark VM console and on the terminal cursor.
+     Fixed, not theme-dependent: the console is dark in both schemes. */
+  --vm-live: oklch(79.5% 0.126 158.5);
+  --vm-link: oklch(76.5% 0.112 258);
+
+  /* ---------- Motion ----------
+     Snappy: the interface answers inside the Doherty threshold (<400ms), so
+     nothing here waits on an animation. Four durations, no fifth.
+     --ease-out    settling, the default for anything arriving
+     --ease-spring slight overshoot — follow-through on release
+     --ease-in     windup, for anything leaving or being pressed */
+  --t-fast: 120ms;   /* hover, colour, press */
+  --t-base: 200ms;   /* most state changes */
+  --t-mid: 320ms;    /* arrivals, reveals */
+  --t-slow: 420ms;   /* the one or two largest moves */
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+
+  /* Stagger step. Six items clear in 240ms, so staging never costs waiting. */
+  --stagger: 40ms;
+
+  /* ---------- Grain ----------
+     One inline fractal-noise tile, reused by every gradient surface. It is a
+     data URI so it costs no request, and it tiles at its natural 160px.
+     Applied as an overlay layer; --grain-a tunes how much shows through. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  --grain-a: 0.04;
 }
 
 /* ---------- Dark scheme ---------- */
 :root[data-theme='dark'] {
-  --bg: #0d1a2d;
-  --bg-soft: #13243b;
-  --bg-code: #050e1b;
+  --bg: oklch(21.7% 0.042 257.8);
+  --bg-soft: oklch(25.8% 0.049 256.3);
+  --bg-code: oklch(16.2% 0.032 255.6);
 
-  --ink: #e8eef6;
-  --ink-muted: #a3b4c8;
-  --ink-faint: #76889e;
-  --ink-invert: #07121f;
+  --ink: oklch(94.7% 0.013 255.5);
+  --ink-muted: oklch(76.3% 0.034 252.5);
+  --ink-faint: oklch(62% 0.039 253.6);
+  --ink-invert: oklch(17.9% 0.032 253);
 
-  --accent: #4d9fef;
-  --accent-deep: #7bb8f5;
-  --accent-soft: #15293f;
-  --on-accent: #07121f; /* white on this blue is only ~2.8:1; dark navy is ~6.7:1 */
+  --accent: oklch(68.7% 0.143 250.2);
+  --accent-deep: oklch(76.5% 0.108 249.4);
+  --accent-soft: oklch(27.6% 0.049 252);
+  --on-accent: oklch(17.9% 0.032 253); /* white on this blue is only ~2.8:1; dark navy is ~6.7:1 */
 
-  --line: #22364f;
-  --line-strong: #324a67;
+  --line: oklch(32.8% 0.052 254.6);
+  --line-strong: oklch(40.3% 0.058 253.7);
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 6px 24px rgba(0, 0, 0, 0.4);
-  --shadow-code: 0 18px 50px rgba(0, 0, 0, 0.45);
+  --shadow-sm: 0 1px 2px oklch(0% 0 0 / 0.3);
+  --shadow-md: 0 6px 24px oklch(0% 0 0 / 0.4);
+  --shadow-code: 0 18px 50px oklch(0% 0 0 / 0.45);
 
-  --ok: #57c08a;
-  --err: #ef6d62;
+  --ok: oklch(73.1% 0.126 158.5);
+  --err: oklch(69% 0.163 27);
 }
 
 /* Theme transition — skipped for reduced-motion users */
@@ -108,7 +142,10 @@ body,
 .resume-card,
 .v-app-bar.navbar,
 .custom-footer.v-footer {
-  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+  transition:
+    background-color var(--t-base) var(--ease-out),
+    border-color var(--t-base) var(--ease-out),
+    color var(--t-base) var(--ease-out);
 }
 
 * { box-sizing: border-box; }
@@ -238,13 +275,13 @@ body {
    ============================================================ */
 
 .v-app-bar.navbar {
-  background: color-mix(in srgb, var(--bg) 62%, transparent) !important;
+  background: color-mix(in oklab, var(--bg) 62%, transparent) !important;
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   border: 0 !important;
-  border-bottom: 1px solid color-mix(in srgb, var(--line-strong) 60%, transparent) !important;
+  border-bottom: 1px solid color-mix(in oklab, var(--line-strong) 60%, transparent) !important;
   /* faint top-edge highlight, like light catching glass */
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 6%, transparent) !important;
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--ink) 6%, transparent) !important;
   width: 100% !important;
   margin: 0 !important;
   position: sticky !important;
@@ -297,7 +334,7 @@ body {
   color: inherit;
   text-decoration: none;
   border-radius: var(--radius-sm);
-  transition: color 0.2s ease;
+  transition: color var(--t-base) var(--ease-out);
 }
 
 .navbar-brand:focus-visible {
@@ -314,7 +351,12 @@ body {
   font-size: var(--fs-icon) !important;
 }
 
-.navbar-links { gap: 4px; }
+.navbar-links {
+  gap: 2px;
+  align-items: center;
+  /* Keeps the pills clear of the theme toggle that follows them */
+  margin-right: 8px;
+}
 
 .navbar-link {
   color: var(--ink-muted) !important;
@@ -325,14 +367,50 @@ body {
   background: transparent !important;
   box-shadow: none !important;
   min-width: 0 !important;
-  padding: 0 14px !important;
-  transition: color 0.18s ease;
+  padding: 0 16px !important;
+  /* The painted box is a control, not the whole bar — the active pill is
+     drawn at this height. The hit area is widened separately, below.
+     The mobile menu reuses this class and overrides the height itself.
+     Fixed rather than --ctl-h: a large touchscreen would push that to 44px
+     and stretch the pill, and the full-bar target already covers touch. */
+  height: 36px !important;
+  position: relative;
+  /* Hover fades both ways; the active pill opts out of this below. */
+  transition:
+    color var(--t-fast) var(--ease-out),
+    background var(--t-fast) var(--ease-out);
+}
+
+/* The pill marks which section is on screen, and that mark moves on its own
+   as the page scrolls. Animating an unprompted move reads as drift, so the
+   active state is painted instantly — it is a marker, not a response. */
+.navbar-link.is-active {
+  transition: none;
+}
+
+/* Fitts: the link is hit anywhere down the bar's full height, while the pill
+   above stays its own size. The target is invisible and sits under the
+   label, so it never intercepts the pill's own hover paint. */
+.navbar-link::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: var(--nav-h);
+  transform: translateY(-50%);
 }
 
 @media (hover: hover) {
   .navbar-link:hover {
     color: var(--ink) !important;
-    background: transparent !important;
+    background: color-mix(in oklab, var(--ink) 4%, transparent) !important;
+  }
+
+  /* The active pill is already filled; hovering it deepens rather than
+     replaces, so the current section never looks like it moved. */
+  .navbar-link.is-active:hover {
+    background: color-mix(in oklab, var(--ink) 10%, transparent) !important;
   }
 }
 
@@ -344,8 +422,8 @@ body {
 
 .navbar .navbar-link.is-active {
   color: var(--ink) !important;
-  background: color-mix(in srgb, var(--ink) 7%, transparent) !important;
-  border-color: color-mix(in srgb, var(--line-strong) 60%, transparent) !important;
+  background: color-mix(in oklab, var(--ink) 7%, transparent) !important;
+  border-color: color-mix(in oklab, var(--line-strong) 60%, transparent) !important;
 }
 
 .navbar-burger {
@@ -358,10 +436,10 @@ body {
   position: absolute;
   right: 0;
   top: 46px;
-  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  background: color-mix(in oklab, var(--bg) 78%, transparent);
   backdrop-filter: saturate(160%) blur(16px);
   -webkit-backdrop-filter: saturate(160%) blur(16px);
-  border: 1px solid color-mix(in srgb, var(--line-strong) 70%, transparent);
+  border: 1px solid color-mix(in oklab, var(--line-strong) 70%, transparent);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-md);
   padding: 6px;
@@ -380,7 +458,7 @@ body {
   .mobile-menu-link:hover { background: var(--bg-soft) !important; }
 }
 
-.fade-enter-active, .fade-leave-active { transition: opacity 0.16s ease; }
+.fade-enter-active, .fade-leave-active { transition: opacity var(--t-fast) var(--ease-out); }
 .fade-enter-from, .fade-leave-to { opacity: 0; }
 
 /* ============================================================
@@ -402,10 +480,29 @@ body {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse 400px 250px at 72% 48%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 100%),
-    radial-gradient(ellipse 320px 200px at 28% 34%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 100%);
+  /* Grain rides on top of the two accent lights, so the glow reads as a
+     textured wash rather than a flat CSS gradient. */
+  background-image:
+    radial-gradient(ellipse 400px 250px at 72% 48%, color-mix(in oklab, var(--accent) 24%, transparent), transparent 100%),
+    radial-gradient(ellipse 320px 200px at 28% 34%, color-mix(in oklab, var(--accent) 10%, transparent), transparent 100%);
 }
+
+/* The grain tile, laid over the glow. The hero is an isolated stacking
+   context, so a blend mode here would composite against the hero's own
+   transparent box and show nothing — the texture is drawn with plain alpha
+   instead, which behaves the same in both themes and on every engine. */
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--grain);
+  opacity: var(--grain-a);
+}
+
+/* The dark page gives the noise less to bite against, so it is lifted. */
+:root[data-theme='dark'] .hero::after { opacity: calc(var(--grain-a) * 1.5); }
 
 /* One column on phones: text first, then the VM */
 .hero-grid {
@@ -502,8 +599,8 @@ body {
   padding: 2px 10px;
   font-size: var(--fs-label);
   letter-spacing: 0.04em;
-  color: #6fd3a0;
-  border: 1px solid rgba(111, 211, 160, 0.32);
+  color: var(--vm-live);
+  border: 1px solid oklch(79.5% 0.126 158.5 / 0.32);
   border-radius: var(--radius-pill);
 }
 
@@ -511,7 +608,7 @@ body {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #6fd3a0;
+  background: var(--vm-live);
 }
 
 .vm-controls {
@@ -529,23 +626,39 @@ body {
   overflow: hidden;
   /* Wallpaper: deep navy with two soft accent lights */
   background:
-    radial-gradient(ellipse 70% 60% at 85% 10%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 100%),
-    radial-gradient(ellipse 60% 55% at 8% 95%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 100%),
-    linear-gradient(160deg, #0a1a30 0%, #071324 100%);
+    radial-gradient(ellipse 70% 60% at 85% 10%, color-mix(in oklab, var(--accent) 22%, transparent), transparent 100%),
+    radial-gradient(ellipse 60% 55% at 8% 95%, color-mix(in oklab, var(--accent) 12%, transparent), transparent 100%),
+    linear-gradient(160deg, oklch(22.5% 0.047 257) 0%, oklch(18.3% 0.038 256) 100%);
   font-family: var(--font-mono);
   font-size: var(--fs-label);
 }
 
+/* Same grain over the VM wallpaper, so the console matches the hero behind it */
+.vm-desktop::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: var(--grain);
+  opacity: calc(var(--grain-a) * 2.2);
+}
+
 .vm-win {
-  background: rgba(10, 22, 40, 0.92);
+  /* Above .vm-desktop::before, which carries the grain */
+  position: relative;
+  z-index: 1;
+  background: oklch(21.3% 0.041 258 / 0.92);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 10px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 12px 32px oklch(0% 0 0 / 0.45);
   overflow: hidden;
   /* Windows "open": rise and fade in when their step is reached */
   opacity: 0;
   transform: translateY(12px) scale(0.97);
-  transition: opacity 0.4s ease, transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition:
+    opacity var(--t-base) var(--ease-out),
+    transform var(--t-mid) var(--ease-spring);
 }
 
 .vm-win.is-in { opacity: 1; transform: none; }
@@ -592,8 +705,8 @@ body {
   font-weight: 700;
   letter-spacing: 0.04em;
   color: #fff;
-  background: color-mix(in srgb, var(--accent) 28%, transparent);
-  border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  background: color-mix(in oklab, var(--accent) 28%, transparent);
+  border: 1px solid color-mix(in oklab, var(--accent) 60%, transparent);
 }
 
 .vm-profile-name {
@@ -611,14 +724,14 @@ body {
   align-items: center;
   gap: 7px;
   margin-top: 8px;
-  color: #6fd3a0;
+  color: var(--vm-live);
 }
 
 .vm-code { line-height: 1.9; }
 .vm-code-line { display: flex; gap: 14px; white-space: pre; }
 .vm-ln { color: rgba(255, 255, 255, 0.28); width: 1ch; text-align: right; user-select: none; }
 .vm-h { color: rgba(255, 255, 255, 0.92); font-weight: 700; }
-.vm-li { color: #7fb4ff; }
+.vm-li { color: var(--vm-link); }
 .vm-li::before { content: '- '; color: rgba(255, 255, 255, 0.35); }
 .vm-code .terminal-cursor { margin-left: 4px; }
 
@@ -670,7 +783,8 @@ body {
   position: relative;
   background: rgba(255, 255, 255, 0.05);
   opacity: 0;
-  transition: opacity 0.35s ease;
+  /* Secondary action: the taskbar button lands just after its window */
+  transition: opacity var(--t-base) var(--ease-out) 60ms;
   padding: 5px 8px; /* compact on phones */
 }
 
@@ -700,7 +814,7 @@ body {
   display: inline-block;
   width: 8px;
   height: 1.05em;
-  background: #6fd3a0;
+  background: var(--vm-live);
   vertical-align: text-bottom;
   animation: terminal-blink 1.15s step-end infinite;
 }
@@ -736,14 +850,29 @@ body {
   box-shadow: none !important;
   height: 50px !important;
   padding: 0 24px !important;
-  transition: background 0.18s ease, transform 0.18s ease;
+  /* Release springs (follow-through); the press itself is driven by the
+     :active rule below, which wins because it is declared later. */
+  transition:
+    background var(--t-fast) var(--ease-out),
+    transform var(--t-base) var(--ease-spring),
+    box-shadow var(--t-base) var(--ease-out);
 }
 
 @media (hover: hover) {
   .btn-solid.v-btn:hover {
     background: var(--accent-deep) !important;
-    transform: translateY(-1px);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px color-mix(in oklab, var(--accent) 35%, transparent) !important;
   }
+}
+
+/* Anticipation: the button compresses into the click before it springs back.
+   Fast in, slower out — the windup is felt, the release is seen. */
+.btn-solid.v-btn:active,
+.btn-ghost.v-btn:active {
+  transform: translateY(0) scale(0.97);
+  transition-duration: var(--t-fast);
+  transition-timing-function: var(--ease-in);
 }
 
 .btn-ghost.v-btn {
@@ -756,18 +885,34 @@ body {
   box-shadow: none !important;
   height: 50px !important;
   padding: 0 24px !important;
-  transition: border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+  transition:
+    border-color var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out),
+    background var(--t-fast) var(--ease-out),
+    transform var(--t-base) var(--ease-spring);
 }
 
 @media (hover: hover) {
   .btn-ghost.v-btn:hover {
     border-color: var(--accent) !important;
     color: var(--accent) !important;
-    transform: translateY(-1px);
+    background: color-mix(in oklab, var(--accent) 7%, transparent) !important;
+    transform: translateY(-2px);
   }
 }
 
-.btn-icon-trail { margin-left: 10px; font-size: var(--fs-body) !important; }
+.btn-icon-trail {
+  margin-left: 10px;
+  font-size: var(--fs-body) !important;
+  /* Secondary action: the arrow moves a beat after the button, in the
+     direction it points, so the label leads and the icon follows. */
+  transition: transform var(--t-base) var(--ease-spring) 20ms;
+}
+
+@media (hover: hover) {
+  .btn-solid.v-btn:hover .btn-icon-trail { transform: translateY(2px); }
+  .btn-ghost.v-btn:hover .btn-icon-trail { transform: translate(2px, -2px); }
+}
 
 /* ============================================================
    Projects
@@ -793,7 +938,7 @@ body {
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background: var(--bg-soft);
-  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  transition: border-color var(--t-base) var(--ease-out), box-shadow var(--t-base) var(--ease-out);
 }
 
 .project-thumb {
@@ -802,7 +947,7 @@ body {
   aspect-ratio: 16 / 10;
   object-fit: cover;
   object-position: top;
-  transition: transform 0.6s ease;
+  transition: transform var(--t-slow) var(--ease-out);
 }
 
 /* Card hover effects only where a real hover exists — on touch, :hover sticks
@@ -811,9 +956,25 @@ body {
   .project-card:hover .project-media {
     border-color: var(--line-strong);
     box-shadow: var(--shadow-md);
+    transform: translateY(-4px);
   }
 
   .project-card:hover .project-thumb { transform: scale(1.04); }
+}
+
+/* The card lifts on a spring and settles back under the cursor on press —
+   the lift is the hover state, the dip is the acknowledgement. */
+.project-media {
+  transition:
+    border-color var(--t-base) var(--ease-out),
+    box-shadow var(--t-base) var(--ease-out),
+    transform var(--t-mid) var(--ease-spring);
+}
+
+.project-card:active .project-media {
+  transform: translateY(-1px) scale(0.995);
+  transition-duration: var(--t-fast);
+  transition-timing-function: var(--ease-in);
 }
 
 /* Live preview of the deployed site, sitting on top of the static thumbnail.
@@ -829,7 +990,7 @@ body {
   transform-origin: top left;
   pointer-events: none;           /* the card stays clickable, the frame inert */
   opacity: 0;                     /* fades in once the site reports it loaded */
-  transition: opacity 0.45s ease, transform 0.6s ease;
+  transition: opacity var(--t-mid) var(--ease-out), transform var(--t-slow) var(--ease-out);
 }
 
 /* Width-based scale factor. The frame is 1440px wide inside a card that is
@@ -858,7 +1019,7 @@ body {
    site that's down or slow leaves the image showing rather than a blank box. */
 .project-media[data-preview='live'] .project-thumb { opacity: 0; }
 
-.project-thumb { transition: transform 0.6s ease, opacity 0.45s ease; }
+.project-thumb { transition: transform var(--t-slow) var(--ease-out), opacity var(--t-mid) var(--ease-out); }
 
 /* Glass pills floating on the screenshot */
 .project-pill {
@@ -878,16 +1039,16 @@ body {
   /* Fixed dark glass with white text: legible over light or dark screenshots
      in either theme (the screenshot, not the page theme, sits behind it). */
   color: #fff;
-  background: rgba(8, 16, 30, 0.78);
+  background: oklch(19.5% 0.04 258 / 0.78);
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: var(--radius-pill);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-  transition: background 0.25s ease, border-color 0.25s ease;
+  text-shadow: 0 1px 2px oklch(0% 0 0 / 0.35);
+  transition: background var(--t-base) var(--ease-out), border-color var(--t-base) var(--ease-out);
 }
 
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
   .project-pill {
-    background: rgba(8, 16, 30, 0.68);
+    background: oklch(19.5% 0.04 258 / 0.68);
     backdrop-filter: saturate(160%) blur(14px);
     -webkit-backdrop-filter: saturate(160%) blur(14px);
   }
@@ -895,7 +1056,7 @@ body {
 
 @media (prefers-reduced-transparency: reduce) {
   .project-pill {
-    background: #0b1626;
+    background: oklch(20.5% 0.04 258);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
@@ -910,11 +1071,14 @@ body {
 .project-url { bottom: 12px; }
 
 /* Info button (top right) and its description popover */
+/* Positioned against .project-card, not .project-media — see the note in
+   Main.vue. It lands in the same visual spot either way, because the media
+   box starts at the card's top edge. */
 .project-info-wrap {
   position: absolute;
   top: 12px;
   right: 12px;
-  z-index: 3; /* above the card-wide link so the button is clickable on its own */
+  z-index: 4; /* above the card-wide link so the button is clickable on its own */
   width: 30px;
   height: 30px;
 }
@@ -940,15 +1104,37 @@ body {
   outline-offset: 2px;
 }
 
+/* Fitts's law: the button reads as 30px but is hit as 44px. The target is
+   grown with a pseudo-element so the glass pill's own size is untouched. */
+.project-pill.project-info::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+}
+
+/* Exaggerated feedback: the press is unmistakable at this size. */
+.project-pill.project-info:active { transform: scale(0.88); }
+
+.project-pill.project-info {
+  transition:
+    background var(--t-fast) var(--ease-out),
+    border-color var(--t-fast) var(--ease-out),
+    transform var(--t-base) var(--ease-spring);
+}
+
 @media (hover: hover) and (pointer: fine) {
   .project-pill.project-info:hover {
-    background: color-mix(in srgb, var(--accent) 70%, #08101e);
+    background: color-mix(in oklab, var(--accent) 70%, oklch(18% 0.038 258));
     border-color: rgba(255, 255, 255, 0.35);
   }
 }
 
 .project-info-wrap.is-open .project-info {
-  background: color-mix(in srgb, var(--accent) 70%, #08101e);
+  background: color-mix(in oklab, var(--accent) 70%, oklch(18% 0.038 258));
   border-color: rgba(255, 255, 255, 0.35);
 }
 
@@ -956,47 +1142,103 @@ body {
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
-  width: min(260px, calc(100vw - 64px));
+  width: min(320px, calc(100vw - 48px));
+  /* Nothing clips the panel now that it sits outside the media box, so it is
+     capped against the viewport instead. Longer write-ups scroll inside. */
+  max-height: min(340px, 60vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 12px 14px;
   font-size: var(--fs-body);
   line-height: 1.5;
   color: #fff;
-  background: rgba(8, 16, 30, 0.86);
+  background: oklch(19.5% 0.04 258 / 0.86);
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: var(--radius-lg);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(-4px);
-  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+  text-shadow: 0 1px 2px oklch(0% 0 0 / 0.35);
+  /* It now floats over the card body rather than the screenshot, so it needs
+     its own elevation to read as a layer above the text. */
+  box-shadow: 0 18px 40px oklch(0% 0 0 / 0.35);
+  /* No animation: the panel is simply shown or hidden on click. */
+  display: none;
+}
+
+/* Scrollbar kept subtle — the panel is glass, not a document pane */
+.project-pop::-webkit-scrollbar { width: 6px; }
+.project-pop::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 99px;
+}
+
+/* ---- Info popover contents ---- */
+.project-pop-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.project-pop-name {
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.project-pop-year {
+  flex: none;
+  font-size: var(--fs-label);
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.project-pop-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.project-pop-item {
+  margin: 0;
+  position: relative;
+  padding-left: 14px;
+  font-size: var(--fs-label);
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.project-pop-item::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.55em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
 }
 
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
   .project-pop {
-    background: rgba(8, 16, 30, 0.76);
+    background: oklch(19.5% 0.04 258 / 0.76);
     backdrop-filter: saturate(160%) blur(16px);
     -webkit-backdrop-filter: saturate(160%) blur(16px);
   }
 }
 
-.project-info-wrap.is-open .project-pop,
-.project-info:focus-visible + .project-pop {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .project-info-wrap:hover .project-pop {
-    opacity: 1;
-    visibility: visible;
-    transform: none;
-  }
+/* Open: shown on click only. The button toggles .is-open, so a second
+   click hides it again. No hover reveal — on touch there is no hover, and
+   a hover-opened panel would flicker as the pointer crosses the card. */
+.project-info-wrap.is-open .project-pop {
+  display: block;
 }
 
 @media (prefers-reduced-transparency: reduce) {
   .project-pop {
-    background: #0b1626;
+    background: oklch(20.5% 0.04 258);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
@@ -1018,11 +1260,11 @@ body {
   flex: 0 0 auto;
 }
 
-.project-pill-arrow { opacity: 0.75; transition: transform 0.2s ease, opacity 0.2s ease; }
+.project-pill-arrow { opacity: 0.75; transition: transform var(--t-base) var(--ease-out), opacity var(--t-base) var(--ease-out); }
 
 @media (hover: hover) {
   .project-card:hover .project-url {
-    background: color-mix(in srgb, var(--accent) 70%, #08101e);
+    background: color-mix(in oklab, var(--accent) 70%, oklch(18% 0.038 258));
     border-color: rgba(255, 255, 255, 0.35);
   }
 
@@ -1077,7 +1319,7 @@ body {
   background: transparent;
   line-height: inherit;
   cursor: pointer;
-  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+  transition: border-color var(--t-base) var(--ease-out), color var(--t-base) var(--ease-out), background var(--t-base) var(--ease-out);
 }
 
 .project-tool.project-more:focus-visible {
@@ -1088,7 +1330,7 @@ body {
 .project-more-wrap.is-open .project-more {
   color: var(--accent);
   border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  background: color-mix(in oklab, var(--accent) 12%, transparent);
 }
 
 .project-more-pop {
@@ -1101,14 +1343,14 @@ body {
   width: max-content;
   max-width: min(260px, calc(100vw - 64px));
   padding: 10px;
-  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  background: color-mix(in oklab, var(--bg) 94%, transparent);
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-md);
   opacity: 0;
   visibility: hidden;
   transform: translateY(4px);
-  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+  transition: opacity var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out), visibility var(--t-fast);
 }
 
 /* Bridges the 8px gap so a hover doesn't drop while the pointer crosses it */
@@ -1123,7 +1365,7 @@ body {
 
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
   .project-more-pop {
-    background: color-mix(in srgb, var(--bg) 78%, transparent);
+    background: color-mix(in oklab, var(--bg) 78%, transparent);
     backdrop-filter: saturate(160%) blur(16px);
     -webkit-backdrop-filter: saturate(160%) blur(16px);
   }
@@ -1171,7 +1413,7 @@ body {
 .project-link {
   color: inherit;
   text-decoration: none;
-  transition: color 0.2s ease;
+  transition: color var(--t-base) var(--ease-out);
 }
 
 .project-link::after {
@@ -1288,7 +1530,7 @@ body {
   padding: 6px 0;
   /* Same as the page, so the pinned bar still has a surface */
   background: var(--bg);
-  transition: background-color 0.3s ease;
+  transition: background-color var(--t-base) var(--ease-out);
 }
 
 /* Tighter gap between the Skills heading and its toolbar */
@@ -1299,8 +1541,8 @@ body {
 .skill-search,
 .skill-seg,
 .skill-btn:not(.is-icon) {
-  background: color-mix(in srgb, var(--bg-soft) 55%, transparent);
-  border: 1px solid color-mix(in srgb, var(--line-strong) 55%, transparent);
+  background: color-mix(in oklab, var(--bg-soft) 55%, transparent);
+  border: 1px solid color-mix(in oklab, var(--line-strong) 55%, transparent);
   backdrop-filter: saturate(160%) blur(12px);
   -webkit-backdrop-filter: saturate(160%) blur(12px);
 }
@@ -1331,7 +1573,7 @@ body {
 }
 
 .skill-seg .skill-btn.is-on {
-  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  background: color-mix(in oklab, var(--accent) 20%, transparent);
   color: var(--accent);
 }
 
@@ -1379,7 +1621,7 @@ body {
   cursor: pointer;
   white-space: nowrap;
   touch-action: manipulation; /* no 300ms tap delay / double-tap zoom */
-  transition: background 0.2s ease, color 0.2s ease;
+  transition: background var(--t-base) var(--ease-out), color var(--t-base) var(--ease-out);
 }
 
 .skill-btn.is-icon { width: var(--ctl-h); padding: 0; }
@@ -1427,7 +1669,7 @@ body {
   opacity: 0;
   pointer-events: none;
   transform: translate(-50%, -3px);
-  transition: opacity 0.15s ease, transform 0.15s ease;
+  transition: opacity var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out);
 }
 
 .skill-btn[data-tip]:focus-visible::after,
@@ -1438,7 +1680,7 @@ body {
   .social-link[data-tip]:hover::after {
     opacity: 1;
     transform: translate(-50%, 0);
-    transition-delay: 0.25s;
+    transition-delay: var(--t-base);
   }
 }
 
@@ -1467,8 +1709,8 @@ body {
 
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
   .skill-menu {
-    background: color-mix(in srgb, var(--bg) 78%, transparent);
-    border-color: color-mix(in srgb, var(--line-strong) 75%, transparent);
+    background: color-mix(in oklab, var(--bg) 78%, transparent);
+    border-color: color-mix(in oklab, var(--line-strong) 75%, transparent);
     backdrop-filter: saturate(160%) blur(16px);
     -webkit-backdrop-filter: saturate(160%) blur(16px);
   }
@@ -1549,7 +1791,7 @@ body {
   justify-content: center;
   color: transparent;
   flex: 0 0 auto;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  transition: background var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
 }
 
 .skill-check .v-icon {
@@ -1573,7 +1815,7 @@ body {
   padding: 0 14px;
   border-radius: var(--radius-pill);
   cursor: text;
-  transition: border-color 0.2s ease, background 0.2s ease;
+  transition: border-color var(--t-base) var(--ease-out), background var(--t-base) var(--ease-out);
 }
 
 .skill-search:focus-within { border-color: var(--accent); }
@@ -1701,7 +1943,7 @@ body {
   padding: 16px 18px;
   border-right: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
-  transition: background 0.2s ease, box-shadow 0.2s ease, opacity 0.45s ease, transform 0.45s ease;
+  transition: background var(--t-base) var(--ease-out), box-shadow var(--t-base) var(--ease-out), opacity var(--t-mid) var(--ease-out), transform var(--t-mid) var(--ease-out);
 }
 
 /* Cards in a group rise in one after another once the group is revealed */
@@ -1713,7 +1955,12 @@ body {
 .skill-group.reveal[data-revealed] .skill-item {
   opacity: 1;
   transform: none;
-  transition-delay: 0s, 0s, calc(var(--c, 0) * 50ms + 160ms), calc(var(--c, 0) * 50ms + 160ms);
+  /* Each card follows the one before it. The step is capped by the stagger
+     token so a long group still finishes well inside half a second. */
+  transition-delay:
+    0s, 0s,
+    calc(var(--c, 0) * var(--stagger) + 80ms),
+    calc(var(--c, 0) * var(--stagger) + 80ms);
 }
 
 .skill-icon-wrap {
@@ -1726,13 +1973,13 @@ body {
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
-  transition: background 0.2s ease, border-color 0.2s ease;
+  transition: background var(--t-base) var(--ease-out), border-color var(--t-base) var(--ease-out);
 }
 
 .skill-icon.v-icon {
   color: var(--ink) !important;
   font-size: var(--fs-icon) !important;
-  transition: color 0.2s ease;
+  transition: color var(--t-base) var(--ease-out);
 }
 
 /* Brand logos (Vercel, Netlify, Supabase, Claude, Copilot, Figma) are SVGs
@@ -1754,7 +2001,7 @@ body {
   /* Same "active" look as the selected view button in the toolbar:
      translucent accent fill with an accent icon */
   .skill-item:hover .skill-icon-wrap {
-    background: color-mix(in srgb, var(--accent) 20%, transparent);
+    background: color-mix(in oklab, var(--accent) 20%, transparent);
   }
 
   .skill-item:hover .skill-icon.v-icon { color: var(--accent) !important; }
@@ -1958,7 +2205,7 @@ body {
   box-shadow: none !important;
   border-radius: var(--radius-pill) !important;
   margin-left: 0; /* tight on phones: brand, toggle and burger share ~320px */
-  transition: color 0.2s ease, background 0.2s ease;
+  transition: color var(--t-base) var(--ease-out), background var(--t-base) var(--ease-out);
 }
 
 @media (hover: hover) {
@@ -2011,6 +2258,16 @@ body {
 .contact-form .v-field {
   border-radius: var(--radius) !important;
   background: var(--bg-soft) !important;
+  transition:
+    background var(--t-fast) var(--ease-out),
+    box-shadow var(--t-base) var(--ease-out);
+}
+
+/* Staging: the active field lifts clear of the others, so where to type is
+   never ambiguous. The ring is drawn with a shadow, which does not reflow. */
+.contact-form .v-field--focused {
+  background: var(--bg) !important;
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 18%, transparent) !important;
 }
 
 .contact-form .v-field__outline__start,
@@ -2048,12 +2305,23 @@ body {
   font-weight: 500;
 }
 .form-required { color: var(--err); }
-.form-counter { margin-top: 4px; text-align: right; font-size: var(--fs-label); color: var(--ink-faint); }
+.form-counter {
+  margin-top: 4px;
+  text-align: right;
+  font-size: var(--fs-label);
+  color: var(--ink-faint);
+  transition: color var(--t-base) var(--ease-out);
+}
 .form-optional { color: var(--ink-faint); font-weight: 400; }
 .request-close.v-btn { position: absolute; top: 12px; right: 12px; color: var(--ink-muted) !important; }
 .request-close.v-btn:hover { color: var(--ink) !important; }
 .request-title { padding-right: 36px; } /* keep the heading clear of the close button */
-.contact-form .btn-solid.v-btn--disabled { opacity: 0.45; }
+/* A disabled submit reads as "not yet", not as "broken": it keeps the accent
+   and its cursor says the form is waiting on the fields above. */
+.contact-form .btn-solid.v-btn--disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
 .hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 
 /* Toast — follows the active theme through the shared custom properties */
@@ -2081,9 +2349,18 @@ body {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--ok) 16%, transparent);
+  background: color-mix(in oklab, var(--ok) 16%, transparent);
+  /* Peak-end: the confirmation is the last thing felt, so it is the one
+     place that gets a little squash-and-stretch rather than a plain fade. */
+  animation: toast-pop var(--t-slow) var(--ease-spring) both;
 }
-.toast.is-err .toast-badge { background: color-mix(in srgb, var(--err) 16%, transparent); }
+
+@keyframes toast-pop {
+  0% { transform: scale(0.4); opacity: 0; }
+  55% { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.toast.is-err .toast-badge { background: color-mix(in oklab, var(--err) 16%, transparent); }
 
 .toast .toast-icon.v-icon { color: var(--ok) !important; font-size: var(--fs-icon) !important; }
 .toast.is-err .toast-icon.v-icon { color: var(--err) !important; }
@@ -2137,7 +2414,7 @@ body {
   display: inline-flex;
   padding: 11px; /* ~44px tap target around the glyph */
   border-radius: var(--radius-pill);
-  transition: color 0.18s ease, background 0.18s ease;
+  transition: color var(--t-fast) var(--ease-out), background var(--t-fast) var(--ease-out);
 }
 
 @media (hover: hover) {
@@ -2212,7 +2489,9 @@ body {
 .reveal {
   opacity: 0;
   transform: translateY(14px);
-  transition: opacity 0.6s ease, transform 0.6s ease;
+  transition:
+    opacity var(--t-mid) var(--ease-out),
+    transform var(--t-mid) var(--ease-out);
 }
 
 .reveal[data-revealed] {
@@ -2220,10 +2499,13 @@ body {
   transform: none;
 }
 
-/* Section headings arrive slightly ahead of their content */
+/* Staging: the heading lands first and alone, so the eye is told where to
+   look before the content under it arrives. */
 .section-head.reveal {
   transform: translateY(10px);
-  transition: opacity 0.5s ease, transform 0.5s ease;
+  transition:
+    opacity var(--t-base) var(--ease-out),
+    transform var(--t-base) var(--ease-out);
 }
 
 /* Content blocks lift a touch further than headings so arrival reads clearly */
@@ -2232,8 +2514,12 @@ body {
 .resume-card.reveal,
 .contact-aside.reveal,
 .contact-form-card.reveal {
-  transform: translateY(20px);
-  transition: opacity 0.55s ease, transform 0.55s ease;
+  /* Pose to pose: one clear start pose, one clear end pose, nothing in
+     between to read. Slightly further than the heading so arrival registers. */
+  transform: translateY(20px) scale(0.985);
+  transition:
+    opacity var(--t-mid) var(--ease-out),
+    transform var(--t-slow) var(--ease-out);
 }
 
 /* Staggered content — each item in a section follows the one before it.
@@ -2242,7 +2528,7 @@ body {
    The delay must be on the element while it is transitioning IN, so it is
    applied to the element generally rather than only once [data-revealed] lands. */
 .reveal[style*='--i'] {
-  transition-delay: calc(var(--i) * 80ms);
+  transition-delay: calc(var(--i) * var(--stagger));
 }
 
 /* The index marker draws a short rule as the heading lands */
@@ -2258,13 +2544,13 @@ body {
   height: 1px;
   width: 0;
   background: var(--accent);
-  transition: width 0.55s ease 0.15s;
+  transition: width var(--t-slow) var(--ease-out) 60ms;
 }
 
 .section-head[data-revealed] .section-index::after { width: 100%; }
 
-/* Active nav link — the section currently in view.
-   Indicated by weight and colour only; no underline. */
+/* Active nav link — the section currently in view. The pill itself is drawn
+   up with the other navbar rules; this is the type weight that goes with it. */
 .navbar-link.is-active {
   color: var(--ink) !important;
   font-weight: 700 !important;
@@ -2288,6 +2574,23 @@ body {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .reveal { opacity: 1; transform: none; transition: none; }
+
+  /* Everything that springs, pops or lifts is held at its end pose. State
+     still changes — colour, border, shadow — only the movement is dropped. */
+  .btn-solid.v-btn,
+  .btn-ghost.v-btn,
+  .btn-solid.v-btn:hover,
+  .btn-ghost.v-btn:hover,
+  .btn-solid.v-btn:active,
+  .btn-ghost.v-btn:active,
+  .btn-icon-trail,
+  .project-card:hover .project-media,
+  .project-card:active .project-media,
+  .project-pill.project-info:active {
+    transform: none !important;
+  }
+
+  .toast .toast-badge { animation: none; }
   .skill-group.reveal .skill-item { opacity: 1; transform: none; transition: none; }
   .loader-bar span { animation: none; width: 100%; }
   .vm-win, .vm-task { transition: none; }
